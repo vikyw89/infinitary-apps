@@ -863,12 +863,12 @@ export class FrameController {
           this.spec.onTyping?.(undefined);
         return;
       // The window's own press count reads it too (app/presses.ts).
-      case "pointed":
-        this.spec.onPointed?.();
-        return;
       case "pressed":
         this.pressed += 1;
         this.spec.onPressed?.();
+        return;
+      case "pointed":
+        this.spec.onPointed?.();
         return;
       case "private-shown":
         if (message.document === this.documentId)
