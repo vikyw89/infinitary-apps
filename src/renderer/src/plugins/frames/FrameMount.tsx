@@ -11,6 +11,7 @@ import type {
   PanelModule,
   PanelMountRefusal,
 } from "@shared/plugins/frameDocument";
+import { PAGE_POINTED_EVENT } from "@shared/scrollBars";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { themeFrameStyle, useThemeColorsDrawn, useWornLook } from "../../app/colorTheme";
 import { offerNotTypingKey } from "../../app/focusLanding";
@@ -287,6 +288,8 @@ export function useFrameController(
           ? { onUnresponsive: () => specRef.current.onUnresponsive?.() }
           : {}),
         onSteady: () => specRef.current.onSteady?.(),
+        onPointed: () =>
+          frameRef.current?.dispatchEvent(new Event(PAGE_POINTED_EVENT, { bubbles: true })),
         ...(specRef.current.form
           ? {
               form: {

@@ -134,7 +134,6 @@ export const LOOK_INPUTS = [
   "--light-accent",
   "--light-hot",
   "--light-white",
-  "--wash-least",
 ] as const;
 
 /** Looks kept apart from their themes, by theme id: an older build reads the themes strictly, and never meets these. */

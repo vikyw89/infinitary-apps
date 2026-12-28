@@ -122,7 +122,7 @@ Con **Tus paneles** desactivado, la lista aparece debajo del interruptor en **Aj
   La fila muestra algunos; presiona **Mostrar los 15 temas** para ver los demás.
   Tu elección cambia al instante los colores de la ventana, sus tarjetas y sus paneles, y las flechas del teclado pasan de una opción a otra.
   Para tener un tema propio, descríbeselo a tu primer oficial, por ejemplo «una terminal verde antigua»: lo guarda en **Tuyos** y lo aplica al instante, e Infinitary mantiene cada color fácil de leer.
-  Un tema tuyo también puede cambiar el aspecto de Infinitary: pide esquinas rectas, líneas más marcadas, ningún resplandor, texto más blanco en las tarjetas o una barra de desplazamiento más ancha.
+  Un tema tuyo también puede cambiar el aspecto de Infinitary: pide esquinas rectas, líneas más marcadas, ningún resplandor, texto más blanco en las tarjetas, una barra de desplazamiento más ancha o un cristal transparente sobre una luz suave que se mueve mientras tu tripulación trabaja.
   **Describe el tuyo** empieza ese mensaje, y **Quitar** borra el tema tuyo que tienes puesto.
   Tus temas están en todas tus computadoras, así que **Quitar** lo saca de todas, y una computadora que lo tenía puesto vuelve a **Oscuro** o **Claro**.
 

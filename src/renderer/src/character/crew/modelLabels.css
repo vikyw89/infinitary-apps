@@ -1,7 +1,8 @@
 /* Model text follows each painted glyph, never its spin or heat. Counter-scale
    the text when crowded crew fit to a short window: 11 px remains 11 px.
    The name stays plain text: no plate behind it, including while pointed at
-   or focused, so the graph lines stay visible through the gap.
+   or focused, so the graph lines stay visible through the gap;
+   only a theme's glass gives it a pane (app/themeLight.css).
    A name fades in by opacity alone over --dur-med each time it shows: hidden
    names are display: none, which replays the animation, and CrewOrbit
    replays it when a reroute renames the button. Under reduced motion it

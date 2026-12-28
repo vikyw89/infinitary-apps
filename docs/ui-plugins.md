@@ -300,6 +300,8 @@ So while a frame holds focus, the shell spends the activation as soon as the poi
 It spends it again when it sees that focus moved from one frame to another: it reads where focus is each time a frame speaks, and each frame's bridge says when its own window gains or loses focus (`focused`), heard before any script of the body's and sent through what the bridge held from its start.
 Each frame's bridge says the same way when a press begins in its own window (`pressed`), which the window's page does not hear either: the window counts the captain's presses, and a card he pointed at takes focus once it appears only if he began none since (`docs/keyboard.md`, "Cards and frames").
 The key reminder hears it too, and a press inside a frame takes a shown reminder away (`docs/keyboard.md`, "The key reminder").
+Under a theme whose scroll bar floats it also says when the pointer moves over the page outside every list the page scrolls (`pointed`),
+so the window shows the bar of the list the frame stands in (`src/shared/scrollBars.ts`).
 A frame's script that sends `pressed` itself can only keep a card from taking focus or take a key reminder away.
 A frame reports `typing` on focus changes using the same typing-control test as its unused key offers.
 The host reads it only from the focused frame's current document; no report counts as typing.

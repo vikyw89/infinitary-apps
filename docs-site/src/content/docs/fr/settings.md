@@ -122,7 +122,7 @@ Quand **Vos panneaux** est désactivé, la liste apparaît sous l’interrupteur
   La ligne en montre quelques-uns ; appuyez sur **Afficher les 15 thèmes** pour voir les autres.
   Votre choix recolore aussitôt la fenêtre, ses cartes et ses panneaux, et les touches fléchées passent d’un choix à l’autre.
   Pour avoir votre propre thème, décrivez-le à votre second, par exemple « un vieux terminal vert » : il l’enregistre sous **Les vôtres** et l’applique aussitôt, et Infinitary garde chaque couleur facile à lire.
-  Un thème à vous peut aussi changer l’apparence d’Infinitary : demandez des coins carrés, des lignes plus marquées, aucune lueur, un texte de carte plus blanc ou une barre de défilement plus large.
+  Un thème à vous peut aussi changer l’apparence d’Infinitary : demandez des coins carrés, des lignes plus marquées, aucune lueur, un texte de carte plus blanc, une barre de défilement plus large ou un verre transparent sur une lumière douce qui bouge pendant que votre équipage travaille.
   **Décrire le vôtre** commence ce message, et **Supprimer** retire le thème à vous que vous portez.
   Vos thèmes sont sur tous vos ordinateurs : **Supprimer** en retire un de tous, et un ordinateur qui le portait revient à **Sombre** ou **Clair**.
 

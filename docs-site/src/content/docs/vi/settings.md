@@ -120,7 +120,7 @@ Không có gì ở đó có thể thay đổi trong ứng dụng; xem [Quản l�
   Hàng này chỉ hiện một vài chủ đề; nhấn **Hiện cả 15 chủ đề** để xem những chủ đề còn lại.
   Một lựa chọn sẽ đổi màu cửa sổ, các thẻ và các bảng ngay lập tức, và các phím mũi tên di chuyển giữa các lựa chọn.
   Để tạo một chủ đề của riêng bạn, hãy mô tả nó cho thuyền phó, chẳng hạn “một màn hình dòng lệnh màu xanh lá kiểu cũ”: thuyền phó lưu chủ đề dưới **Của bạn** và áp dụng nó ngay, và Infinitary giữ mọi màu luôn dễ đọc.
-  Chủ đề của bạn cũng có thể đổi diện mạo của Infinitary: hãy yêu cầu góc vuông, đường kẻ rõ hơn, không có ánh sáng, chữ trên thẻ trắng hơn hoặc thanh cuộn rộng hơn.
+  Chủ đề của bạn cũng có thể đổi diện mạo của Infinitary: hãy yêu cầu góc vuông, đường kẻ rõ hơn, không có ánh sáng, chữ trên thẻ trắng hơn, thanh cuộn rộng hơn, hoặc kính trong suốt trên nền ánh sáng dịu chuyển động khi thủy thủ đoàn làm việc.
   **Tự mô tả chủ đề riêng** bắt đầu tin nhắn đó, và **Gỡ bỏ** gỡ chủ đề của riêng bạn đang được dùng.
   Các chủ đề của bạn có trên mọi máy tính, nên **Gỡ bỏ** gỡ một chủ đề khỏi tất cả máy tính, và một máy tính đang dùng nó sẽ quay về **Tối** hoặc **Sáng**.
 

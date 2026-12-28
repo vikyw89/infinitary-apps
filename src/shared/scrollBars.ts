@@ -2,6 +2,8 @@
 export const BARS_TAKE_ROOM_ATTRIBUTE = "data-bars-take-room";
 /** On a scroller whose floating bar shows. */
 export const BAR_LIT_ATTRIBUTE = "data-bar-lit";
+/** Dispatched on a frame's element, bubbling, as the pointer moves over its page outside every list the page scrolls. */
+export const PAGE_POINTED_EVENT = "inf-page-pointed";
 /** How long a floating bar stays after the last scroll or pointing, and how long it takes to go, in ms. */
 export const BAR_STAYS_MS = 1000;
 export const BAR_FADES_MS = 400;
@@ -83,6 +85,14 @@ export function followScrollBars(): void {
     },
     { capture: true, passive: true },
   );
+  const lightAround = (target: EventTarget | null) => {
+    for (let at = target; at instanceof Element; at = at.parentElement) {
+      if (at.scrollHeight <= at.clientHeight && at.scrollWidth <= at.clientWidth) continue;
+      const { overflowX, overflowY } = getComputedStyle(at);
+      if (at !== root && !/auto|scroll/.test(overflowX + overflowY)) continue;
+      return lightList(at);
+    }
+  };
   let looked = 0;
   addEventListener(
     "pointermove",
@@ -90,14 +100,12 @@ export function followScrollBars(): void {
       // Finding the list reads layout, so a moving pointer looks a few times a second.
       if (!floats || event.timeStamp - looked < 150) return;
       looked = event.timeStamp;
-      for (let at = event.target as Element | null; at instanceof Element; at = at.parentElement) {
-        const page = at === root;
-        if (at.scrollHeight <= at.clientHeight && at.scrollWidth <= at.clientWidth) continue;
-        const { overflowX, overflowY } = getComputedStyle(at);
-        if (!page && !/auto|scroll/.test(overflowX + overflowY)) continue;
-        return lightList(at);
-      }
+      lightAround(event.target);
     },
     { capture: true, passive: true },
   );
+  // A card's or panel's page keeps the moves over it to itself, and says so when none of its own lists is under them.
+  addEventListener(PAGE_POINTED_EVENT, (event) => {
+    if (floats) lightAround(event.target);
+  });
 }

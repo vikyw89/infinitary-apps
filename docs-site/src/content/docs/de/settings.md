@@ -122,7 +122,7 @@ Wenn **Deine Panels** ausgeschaltet ist, steht die Liste unter dem Schalter in *
   Die Zeile zeigt ein paar davon; **Alle 15 Designs zeigen** blendet die übrigen ein.
   Deine Wahl färbt das Fenster, seine Karten und seine Panels sofort um, und die Pfeiltasten wechseln zwischen den Möglichkeiten.
   Für ein eigenes Design beschreibst du es deinem ersten Offizier, etwa „ein altes grünes Terminal“: Er speichert es unter **Deine** und wendet es sofort an, und Infinitary hält jede Farbe gut lesbar.
-  Ein eigenes Design kann auch das Aussehen von Infinitary ändern: Bitte um eckige Ecken, kräftigere Linien, kein Leuchten, helleren Kartentext oder eine breitere Scrollleiste.
+  Ein eigenes Design kann auch das Aussehen von Infinitary ändern: Bitte um eckige Ecken, kräftigere Linien, kein Leuchten, helleren Kartentext, eine breitere Scrollleiste oder klares Glas über einem weichen Licht, das sich bewegt, während deine Crew arbeitet.
   **Eigenes beschreiben** beginnt diese Nachricht, und **Entfernen** löscht das eigene Design, das du gerade trägst.
   Deine Designs gibt es auf jedem Computer, deshalb nimmt **Entfernen** eines von allen, und ein Computer, der es trug, kehrt zu **Dunkel** oder **Hell** zurück.
 

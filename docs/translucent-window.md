@@ -26,9 +26,8 @@ No island surfaces; hairlines at 1.5x, halo at 1.2x, no vignette, no text halo.
   Nothing else paints a window-sized surface,
   with one exception:
   a person's own theme whose look asks for light draws it over the tint,
-  behind the app root,
-  and raises the tint to at least 65% (`docs/themes.md`,
-  "A theme's light").
+  behind the app root (`docs/themes.md`,
+  "A theme's light"), and leaves the tint at the person's own strength.
 - **No new blur layers.**
   Every `backdrop-filter` the app draws re-samples the animating character every frame; the card already does and stays the only one.
   Panels are chromeless,

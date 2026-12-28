@@ -56,6 +56,7 @@ const MESSAGE_NEEDS: Record<Exclude<FrameMessage["type"], "request">, SendNeeds>
   interaction: "none",
   focused: "none",
   pressed: "none",
+  pointed: "none",
   typing: "none",
   asking: "none",
   escape: "none",

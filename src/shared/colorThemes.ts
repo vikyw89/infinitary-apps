@@ -399,9 +399,7 @@ function lineAlpha(today: number, lines: number): number {
     : rounded(today + ((0.75 - today) * (lines - LINES_TODAY)) / (100 - LINES_TODAY));
 }
 
-/** How strongly the window's own color stands over whatever the desktop shows through it, under a theme with glass or light. */
-const WASH_LEAST = 0.65;
-/** The desktop through the system's window material, as far as a rule can know it: mid grey. */
+/** What the window shows at its clearest wash: the desktop through the system's material, as far as a rule can know it, mid grey. */
 const DESKTOP = "#808080";
 /** How strong the white band of the light is beside its accent and hot ones. */
 const WHITE_BAND = 0.6;
@@ -443,7 +441,7 @@ function paneOf(
     [hot, light],
     ["#ffffff", light * WHITE_BAND],
   ] as const;
-  const behind = [ground, over(ground, WASH_LEAST, DESKTOP)].flatMap((base) =>
+  const behind = [ground, DESKTOP].flatMap((base) =>
     Array.from({ length: 2 ** bands.length }, (_, mix) =>
       bands.reduce(
         (under, [color, k], i) => (mix & (2 ** i) ? over(color, k, under) : under),
@@ -741,7 +739,6 @@ export function workOutTheme(seed: ThemeSeed, asked?: ThemeLook): WorkedOutTheme
     look["--light-hot"] = rgba(band(seed.hot), light);
     look["--light-white"] = rgba("#ffffff", rounded(light * WHITE_BAND));
   }
-  if (glass) look["--wash-least"] = `${WASH_LEAST * 100}%`;
   return { base: dark ? "dark" : "light", tokens, look, moved, faults };
 }
 

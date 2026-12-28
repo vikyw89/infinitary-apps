@@ -12,7 +12,8 @@ import {
  * card's or a panel's page draws the shared bar from its first paint and
  * follows a mouse plugged in, or a new theme, while it is open. A phone's
  * bars take no room and its themes float none, so its pages never carry the
- * mark.
+ * mark. A page whose host scrolls it tells the host of a pointer moving over
+ * it (`pointed`), since the window hears none of those moves.
  */
 export const FRAME_SCROLL_BAR_SCRIPT = `
   (function () {
@@ -78,5 +79,6 @@ export const FRAME_SCROLL_BAR_SCRIPT = `
         if (at !== root && !/auto|scroll/.test(style.overflowX + style.overflowY)) continue;
         return lightList(at);
       }
+      post({ type: "pointed" });
     }, { capture: true, passive: true });
   })();`;

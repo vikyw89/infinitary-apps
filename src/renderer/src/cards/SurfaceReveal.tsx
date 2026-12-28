@@ -19,7 +19,7 @@ export const useStageRole = () => useContext(StageRoleContext);
 const StageFocusableContext = createContext(true);
 export const useStageFocusable = () => useContext(StageFocusableContext);
 let initialSurfacePainted = false;
-/** Entries this window has shown, so a card's arrival is marked once however often it is paged to. */
+/** Entries this window has shown, so a card paged back to does not arrive again. */
 const shownEntries = new Set<string>();
 const BodyEntranceContext = createContext({ reveal: false, onDrawn: () => {} });
 
@@ -74,10 +74,14 @@ export function StageEntry({
   const onDrawn = useCallback(() => setBodyDrawn(true), []);
   const entry = useRef<HTMLDivElement>(null);
   const [firstEntry] = useState(() => !initialSurfacePainted);
+  const marked = useRef(false);
   useEffect(() => {
     if (role !== "shown" || !arrived) return;
     const arrives = !shownEntries.has(entryId);
     shownEntries.add(entryId);
+    // An entry kept mounted is shown again and again; it arrived once.
+    if (marked.current) return;
+    marked.current = true;
     if (entry.current && (reveal || (arrives && !firstEntry)))
       playThemeStripe(entry.current, "card");
   }, [role, arrived, entryId, reveal, firstEntry]);

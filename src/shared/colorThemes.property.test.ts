@@ -132,9 +132,8 @@ describe("a theme's look, in any theme", () => {
       const at = (name: string) => drawn[name] as string;
       if (worked.faults.length > 0 || !drawn["--glass-fill"]) continue;
       tried += 1;
-      // Behind the pane: the window's color, whole or its least share over a mid grey, then each light at a random strength up to its own.
-      const wash = Number.parseFloat(at("--wash-least")) / 100;
-      for (const share of [1, wash]) {
+      // Behind the pane: the window's color at any wash over a mid grey, then each light at a random strength up to its own.
+      for (const share of [1, next(), 0]) {
         let behind = lay(at("--bg-0"), share, [128, 128, 128]);
         for (const light of ["--light-accent", "--light-hot", "--light-white"])
           if (drawn[light]) behind = lay(at(light), pickFrom(next, [0, 1, next()]), behind);

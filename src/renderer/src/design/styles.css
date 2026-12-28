@@ -83,14 +83,8 @@ html[data-card-stack-open][data-prompt-on-panels]
    body paints --material-tint over it instead of the opaque void. When the
    person has asked macOS to reduce transparency, the void comes back. */
 html[data-window-material="translucent"] body {
-  /* The strength is the tint's actual opacity; an unset wash is clear (0%).
-     A theme with glass or light asks for at least its own (--wash-least),
-     since its floors are worked out over that much of the window's color. */
-  background: color-mix(
-    in srgb,
-    var(--material-tint) max(var(--wash-strength, 0%), var(--wash-least, 0%)),
-    transparent
-  );
+  /* The strength is the tint's actual opacity; an unset wash is clear (0%). */
+  background: color-mix(in srgb, var(--material-tint) var(--wash-strength, 0%), transparent);
   transition: background-color var(--dur-med) var(--ease-out);
 }
 /* While Settings shows, the same one tint rises to at least 65%, so its rows

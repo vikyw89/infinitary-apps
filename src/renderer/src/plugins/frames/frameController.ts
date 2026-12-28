@@ -108,6 +108,8 @@ export type FrameMountSpec = DocumentSpec & {
   }) => void;
   /** The selection a Copy and Annotate offer was shown for is gone. */
   onSelectionCleared?: () => void;
+  /** The pointer moves over the page outside every list it scrolls itself, under a theme whose bar floats. */
+  onPointed?: () => void;
   /** The captain pressed inside the frame's annotated document. */
   onPointerDown?: () => void;
   revision?: { offerId: string; starts: readonly number[] };
@@ -861,6 +863,9 @@ export class FrameController {
           this.spec.onTyping?.(undefined);
         return;
       // The window's own press count reads it too (app/presses.ts).
+      case "pointed":
+        this.spec.onPointed?.();
+        return;
       case "pressed":
         this.pressed += 1;
         this.spec.onPressed?.();

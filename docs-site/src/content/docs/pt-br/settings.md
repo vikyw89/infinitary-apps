@@ -122,7 +122,7 @@ Com **Seus painéis** desativado, a lista aparece abaixo do interruptor em **Aju
   A linha mostra alguns deles; pressione **Mostrar todos os 15 temas** para ver os demais.
   A escolha muda na hora as cores da janela, dos cartões e dos painéis, e as setas do teclado passam de uma opção para outra.
   Para ter um tema seu, descreva-o ao seu imediato, como "um terminal verde antigo": ele salva o tema em **Seus** e o aplica na hora, e o Infinitary mantém todas as cores fáceis de ler.
-  Um tema seu também pode mudar a aparência do Infinitary: peça cantos retos, linhas mais fortes, nenhum brilho, texto dos cartões mais branco ou uma barra de rolagem mais larga.
+  Um tema seu também pode mudar a aparência do Infinitary: peça cantos retos, linhas mais fortes, nenhum brilho, texto dos cartões mais branco, uma barra de rolagem mais larga ou um vidro transparente sobre uma luz suave que se move enquanto sua tripulação trabalha.
   **Descrever o seu** começa essa mensagem, e **Remover** apaga o tema seu que está em uso.
   Seus temas estão em todos os seus computadores, então **Remover** tira um de todos, e um computador que o usava volta para **Escuro** ou **Claro**.
 

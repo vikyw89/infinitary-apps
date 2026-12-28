@@ -5,8 +5,10 @@ import { appPathsFor } from "../../src/core/paths";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
 import { SettingsStore } from "../../src/core/storage/settingsStore";
+import { GROUP_ASK } from "../../src/panels/now/words";
 import { formatList } from "../../src/shared/i18n/format";
 import * as m from "../../src/shared/i18n/messages.generated";
+import { panelCommandId } from "../../src/shared/keyboard";
 import { scratchDir } from "../helpers/scratchDirs";
 import { panelBody } from "./frames";
 import { launchApp } from "./launch";
@@ -14,9 +16,11 @@ import { resizeWindow } from "./layout";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { windowShot } from "./pictures";
 import { promptInput } from "./prompt";
+import { expandDock, nowFrame } from "./rails";
 import { HELD_CREW_PROMPT_MARKER, heldCrewReport } from "./scenarios/heldCrewReport";
 import { settingRow } from "./settings";
-import { cardScroller, showCard } from "./stack";
+import { cardScroller, showCard, shownEntry } from "./stack";
+import { runFromSearch } from "./windowKeys";
 
 /**
  * The approved plan for a glass theme in the trans flag's colors: soft light
@@ -168,8 +172,23 @@ async function barShows(page: Page, scroller: Locator): Promise<boolean> {
   );
 }
 
-const putAside = (page: Page, aside: boolean) =>
-  page.evaluate((down) => window.infinitary.cards.minimize("card-glass", down), aside);
+const putAside = (page: Page, aside: boolean, card = "card-glass") =>
+  page.evaluate(([id, down]) => window.infinitary.cards.minimize(id, down), [card, aside] as const);
+
+/** Reads every stripe pass begun from now on, by the kind of frame it crosses. */
+async function countStripes(page: Page): Promise<() => Promise<string[]>> {
+  await page.evaluate(() => {
+    const seen: string[] = [];
+    Object.assign(window, { stripes: seen });
+    new MutationObserver((changes) => {
+      for (const { addedNodes } of changes)
+        for (const node of addedNodes)
+          if (node instanceof HTMLElement && node.dataset.themeStripe)
+            seen.push(node.dataset.themeStripe);
+    }).observe(document.body, { childList: true, subtree: true });
+  });
+  return () => page.evaluate(() => (window as unknown as { stripes: string[] }).stripes);
+}
 
 test("a glass theme's light drifts while crew work, its bar shows while scrolling, and less motion or transparency stills it", async () => {
   const { app, page, close } = await launchApp({
@@ -184,17 +203,7 @@ test("a glass theme's light drifts while crew work, its bar shows while scrollin
     await expect(news.locator("p").last()).toBeAttached({ timeout: 30_000 });
     const card = page.locator('[data-stage-entry="shown"] [data-card-surface]');
     const panel = page.locator('[data-side-panel="news"]');
-    const stripes = () => page.evaluate(() => (window as unknown as { stripes: string[] }).stripes);
-    await page.evaluate(() => {
-      const seen: string[] = [];
-      Object.assign(window, { stripes: seen });
-      new MutationObserver((changes) => {
-        for (const { addedNodes } of changes)
-          for (const node of addedNodes)
-            if (node instanceof HTMLElement && node.dataset.themeStripe)
-              seen.push(node.dataset.themeStripe);
-      }).observe(document.body, { childList: true, subtree: true });
-    });
+    const stripes = await countStripes(page);
 
     for (const [name, surface] of [
       ["card", card],
@@ -212,6 +221,15 @@ test("a glass theme's light drifts while crew work, its bar shows while scrollin
       await expect.poll(() => barShows(page, scroller)).toBe(true);
       await expect.poll(() => barShows(page, scroller)).toBe(false);
     }
+    // Pointing at a card's words shows its bar too, though the page under the pointer is its own.
+    const words = await cardScroller(page).boundingBox();
+    if (!words) throw new Error("The card's words have no box");
+    await page.mouse.move(words.x + words.width / 2, words.y + words.height / 2);
+    await expect.poll(() => barShows(page, cardScroller(page))).toBe(true);
+    await expect.poll(() => barShows(page, cardScroller(page))).toBe(false);
+    await page.mouse.move(words.x + words.width / 2, words.y + words.height / 2 + 20);
+    await expect.poll(() => barShows(page, cardScroller(page))).toBe(true);
+    await page.mouse.move(720, 20);
 
     // The light: still with nobody at work, drifting once someone is, still again under a card.
     await putAside(page, true);
@@ -222,6 +240,20 @@ test("a glass theme's light drifts while crew work, its bar shows while scrollin
     );
     await promptInput(page).press("Enter");
     await expect.poll(() => drifts(page), { timeout: 20_000 }).toBe(true);
+
+    // A crew name stands on the light, so it has glass of its own.
+    const crewName = page.locator("[data-crew-model-name]:visible").first();
+    await expect.poll(() => solidity(crewName)).toBeGreaterThan(0.4);
+
+    // A menu floats over a panel's words, so it is solid where the panel is glass.
+    await expandDock(page, "now");
+    await runFromSearch(app, page, panelCommandId("now", GROUP_ASK));
+    const menu = nowFrame(page).locator('[role="menu"]');
+    await expect(menu).toBeVisible();
+    expect(await solidity(menu)).toBe(1);
+    await page.keyboard.press("Escape");
+    await expect(menu).toHaveCount(0);
+
     expect(await stripes()).not.toContain("card");
     await putAside(page, false);
     await expect(card).toBeVisible();
@@ -233,11 +265,13 @@ test("a glass theme's light drifts while crew work, its bar shows while scrollin
     await putAside(page, true);
     await expect.poll(() => drifts(page)).toBe(true);
     const fold = panel.locator("button[aria-expanded]").first();
+    const panelPasses = async () => (await stripes()).filter((kind) => kind === "panel").length;
+    const before = await panelPasses();
     await fold.click();
     await expect(fold).toHaveAttribute("aria-expanded", "false");
-    expect(await stripes()).not.toContain("panel");
+    expect(await panelPasses()).toBe(before);
     await fold.click();
-    await expect.poll(stripes).toContain("panel");
+    await expect.poll(panelPasses).toBe(before + 1);
 
     // Less motion: the light stops and nothing crosses a panel that opens.
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -351,17 +385,51 @@ test("a card already open stays on glass as the window changes themes", async ()
       let last = "";
       let same = 0;
       await expect
-        .poll(async () => {
-          const now = await ground(page, cardScroller(page));
-          same = now === last ? same + 1 : 0;
-          last = now;
-          return same >= 4;
-        })
+        .poll(
+          async () => {
+            const now = await ground(page, cardScroller(page));
+            same = now === last ? same + 1 : 0;
+            last = now;
+            return same >= 4;
+          },
+          // Five pictures, any of which a busy computer may take seconds over.
+          { intervals: [300], timeout: 20_000 },
+        )
         .toBe(true);
       // A solid theme's page stands on its card's own white.
       if (colorTheme.startsWith("own-"))
         expect(last, colorTheme).not.toMatch(/^(255,255,255|18,18,18)$/);
     }
+  } finally {
+    await close();
+  }
+});
+
+test("a card plays the stripe as it arrives, and not when it is paged back to", async () => {
+  const next = "card-next";
+  const { page, close } = await launchApp({
+    userDataDir: seedHarbor([next, "Second chart"]),
+    withMockProvider: true,
+  });
+  try {
+    await showCard(page, TITLE);
+    await putAside(page, true, next);
+    await putAside(page, true);
+    await expect(shownEntry(page)).toHaveCount(0);
+    const stripes = await countStripes(page);
+    await putAside(page, false);
+    await expect.poll(stripes).toEqual(["card"]);
+    await putAside(page, false, next);
+    const shows = (id: string) =>
+      expect(shownEntry(page)).toHaveAttribute("data-stage-entry-id", id);
+    await page.getByRole("button", { name: "Next card", exact: true }).click();
+    await shows(next);
+    await expect.poll(stripes).toEqual(["card", "card"]);
+    await page.getByRole("button", { name: "Previous card", exact: true }).click();
+    await shows("card-glass");
+    // The last pass has gone, so one begun by the way back would have been counted.
+    await expect(page.locator("[data-theme-stripe]")).toHaveCount(0);
+    expect(await stripes()).toEqual(["card", "card"]);
   } finally {
     await close();
   }

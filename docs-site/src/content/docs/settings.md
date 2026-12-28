@@ -120,7 +120,7 @@ Nothing there can be changed in the app; see [Manage Infinitary in your organiza
   The row shows a few of them; press **Show all 15 themes** for the rest.
   A pick recolors the window, its cards and its panels at once, and the arrow keys move between the choices.
   To make a theme of your own, describe it to your first mate, such as "an old green terminal": it saves the theme under **Yours** and puts it on at once, and Infinitary keeps every color easy to read.
-  A theme of yours can also change how Infinitary looks: ask for square corners, stronger lines, no glow, whiter card text or a wider scroll bar.
+  A theme of yours can also change how Infinitary looks: ask for square corners, stronger lines, no glow, whiter card text, a wider scroll bar, or clear glass over a soft light that moves while your crew works.
   **Describe your own** starts that message, and **Remove** takes away the theme of yours you have on.
   Your themes are on every computer, so **Remove** takes one off all of them, and a computer that had it on goes back to **Dark** or **Light**.
 

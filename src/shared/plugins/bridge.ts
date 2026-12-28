@@ -632,6 +632,7 @@ export const frameMessageSchema = z.discriminatedUnion("type", [
   }),
   /** A press began in the frame's own window. */
   z.object({ fm: fmMarker, type: z.literal("pressed"), document: z.string() }),
+  z.object({ fm: fmMarker, type: z.literal("pointed"), document: z.string() }),
   /** Whether the page draws a personal detail a press showed (`FRAME_PRIVATE_SCRIPT`). */
   z.object({
     fm: fmMarker,

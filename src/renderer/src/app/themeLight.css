@@ -88,7 +88,10 @@
 [data-last-turn-pair],
 [data-settings-nav],
 [data-settings-section],
-.fm-crew-model-name[data-crew-model-name],
+.fm-crew-model-name[data-crew-model-name]:not(:has(> .fm-computer-crew-accessible)),
+.fm-crew-state-word,
+.fm-computer-name,
+.fm-computer-pages,
 .fm-stage-greeting-inner,
 [data-rail-more],
 [data-create-panel-slot] {
@@ -124,6 +127,22 @@
   border-radius: calc(var(--pane, 0) * var(--radius-m));
   box-shadow: 0 0 0 calc(var(--pane, 0) * 12px) var(--pane-bg);
 }
-.fm-crew-model-name {
+/* A name drawn elsewhere and a crew mark are buttons with nothing to see, so neither gets a pane.
+   A name in focus keeps the app's ring, which any other shadow would replace. */
+.fm-crew-model-name:where(
+  [data-crew-model-name]:not(:focus-visible, :has(> .fm-computer-crew-accessible))
+),
+.fm-crew-state-word,
+.fm-computer-name,
+.fm-computer-pages {
   box-shadow: 0 0 0 calc(var(--pane, 0) * 3px) var(--pane-bg);
+}
+.fm-crew-state-word,
+.fm-computer-name,
+.fm-computer-pages {
+  border-radius: calc(var(--pane, 0) * var(--radius-s));
+}
+[data-rail-more],
+[data-create-panel-slot] {
+  border-radius: calc(var(--pane, 0) * var(--radius-l));
 }

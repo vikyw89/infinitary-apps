@@ -364,7 +364,7 @@
   top: var(--space-1);
   inset-inline-end: var(--space-1);
   opacity: 0;
-  background: var(--bg-3);
+  background: var(--solid-bg-3, var(--bg-3));
   border-radius: var(--radius-s);
   transition: opacity var(--dur-fast) var(--ease-out);
 }
@@ -619,7 +619,7 @@
   z-index: 1000;
   margin: 0;
   pointer-events: none;
-  background: var(--bg-2);
+  background: var(--solid-bg-2, var(--bg-2));
   border-color: var(--accent);
   box-shadow: var(--shadow-2);
   cursor: grabbing;

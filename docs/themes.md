@@ -100,7 +100,9 @@ A panel's own page sits on the panel's glass with no edit:
 its `--bg-2` and `--bg-3` are light tints there (`PANEL_BASE_STYLE`,
 `src/renderer/src/plugins/frames/frameStylesheet.ts`),
 and its content keeps its width.
-Menus, dialogs and anything else that floats over words stay solid.
+Menus, dialogs and anything else that floats over words stay solid:
+the shared ones by that same sheet,
+and a panel's own by painting `var(--solid-bg-2, var(--bg-2))` or its `--solid-bg-3`.
 Reduce transparency makes every pane solid.
 
 Light with no glass draws solid panes, since words straight on the light hold no floor.
@@ -116,9 +118,10 @@ Each rule is multiplied by `--pane`, which only a look with glass or light sets,
 `ThemeLight` (`src/renderer/src/app/ThemeLight.tsx`) draws three layers of soft ovals behind the app, in the accent, hot and white, on Home and in Settings.
 Its drift moves only their transforms, ten steps a second, since a playing animation redraws the window on every frame and costs three times as much.
 It moves on Home alone, while the window is seen, no card is up and, for `working`, a crewmate works, and it stops where it is.
-The window's wash is at least 65% under it (`--wash-least`), so a bright desktop never takes the words' floor away.
+The window's wash stays the person's own: the words' floors are worked out from a wash of 0% to 100% over a mid-gray desktop.
 
-A card's first arrival and a panel's opening play one pass of the theme's stripe over the frame, 1.1 seconds long and at most 26% strong, never inside a page (`src/renderer/src/app/themeStripe.ts`).
+A card's arrival and a panel's opening play one pass of the theme's stripe over the frame, 1.1 seconds long and at most 26% strong, never inside a page (`src/renderer/src/app/themeStripe.ts`).
+A card arrives when it opens on an empty stage or is first shown in this window, never when it is paged back to.
 `motion: never` and reduced motion keep the light still and play no stripe, and reduced motion shows and hides a floating bar with no fade.
 Reduce transparency and high contrast draw no light.
 The phone draws none of this section or the last: it is sent the look without these values.

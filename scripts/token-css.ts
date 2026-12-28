@@ -5,7 +5,7 @@
  */
 export function withoutLookInputs(css: string): string {
   const input =
-    /var\(--(?:corners-pill|corners|edge-light|halo|field-line|focus-line|bar-width|bar-color-hover|bar-color|bar-floats|bar-rest|glass-fill|glass-shine|glass-edge|pane|wash-least), ((?:[^()]|\([^()]*\))+)\)/g;
+    /var\(--(?:corners-pill|corners|edge-light|halo|field-line|focus-line|bar-width|bar-color-hover|bar-color|bar-floats|bar-rest|glass-fill|glass-shine|glass-edge|pane), ((?:[^()]|\([^()]*\))+)\)/g;
   return css
     .replace(input, "$1")
     .replace(/calc\(\s*(-?[\d.]+(?:px)?)\s*\*\s*1\s*\)/g, "$1");

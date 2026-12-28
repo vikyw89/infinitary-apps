@@ -228,14 +228,14 @@ The product feeling: **calm, peaceful, confident, futuristic, a bit of space-tra
   A count read in order - a page count 2 / 6, a clock 0:01 / 0:03, a length 16,240 / 20,000, a picture's size 480 × 270 - sits in an element marked `dir="ltr"`, so it reads the same both ways.
 - **Languages:** each translated language has a glossary in `copy/glossary/<tag>.md`: its register, its typography and one word for each term of the Vocabulary, so every translation of the app says a thing the same way (`copy/glossary/README.md`).
   Chinese, Japanese, Korean and Arabic take this computer's own typeface for their script after Space Grotesk and JetBrains Mono, with tracking at zero, and Russian takes it for Cyrillic with the brand's own tracking (`tokens/typography.css`).
-- **Backgrounds:** the window is translucent on macOS (the app's `docs/translucent-window.md`): native under-window material on shown Macs, tinted once by the body with `--material-tint` at the chosen wash opacity (40% by default); the app paints no other window-sized surface, no imagery, no gradients except a barely-there radial glow behind the first mate (`--accent-glow` at low opacity, lifted by `--halo-boost`).
+- **Backgrounds:** the window is translucent on macOS (the app's `docs/translucent-window.md`): native under-window material on shown Macs, tinted once by the body with `--material-tint` at the chosen wash opacity (40% by default); the app paints no other window-sized surface, no imagery, no gradients except a barely-there radial glow behind the first mate (`--accent-glow` at low opacity, lifted by `--halo-boost`) and the soft light a person's own theme may ask for (the app's `docs/themes.md`, "A theme's light").
   No textures, no patterns.
-  Panels stay chromeless on the tint and the voice input's shell is its hairline alone; cards paint solid `--bg-2` without blur; only modal overlays keep their own blur.
+  Panels stay chromeless on the tint, the voice input's shell is its hairline alone and cards paint solid `--bg-2`, except under a person's own theme with glass, which gives all three a clear fill (`docs/themes.md`, "A theme's glass"); none of them blurs; only modal overlays keep their own blur.
   Hairlines (`--line-1`) and tertiary text (`--fg-3`) are set for the material, not the opaque void.
   Reduce transparency in macOS accessibility brings the opaque `--bg-0` back.
   While Settings shows, the same one tint rises to at least 65%, and a stronger wash is kept (`components/core/SettingsTabs.prompt.md`, "On the see-through window").
 - **Borders & cards:** 1px hairlines `--line-1`.
-  Cards, stack peeks and card/thread pairs are solid `--bg-2`, with no backdrop blur, `--line-1` borders and the unchanged highlight/drop shadow.
+  Cards, stack peeks and card/thread pairs are solid `--bg-2`, or a glass theme's clear fill, with no backdrop blur, `--line-1` borders and the unchanged highlight/drop shadow.
   Legacy `--acrylic-*` names remain as material aliases.
   Frames stay transparent and the picture viewer is unchanged.
   On the see-through window, Settings' boxes fill with `--bg-1` or `--bg-2` at 55% and each section's rows join into one box parted by hairlines; opaque windows keep solid `--bg-1` boxes, one per row (`components/core/SettingsTabs.prompt.md`).

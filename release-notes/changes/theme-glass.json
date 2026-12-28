@@ -11,8 +11,12 @@
         "light": "theme-glass-light.webp",
         "alt": "A card and a side panel of clear glass with rounded corners, over soft blue, pink and white light"
       },
-      "noDocsSite": "Settings already says that a theme of your own can also change how Infinitary looks by asking; glass and light are asked for the same way.",
-      "provenance": { "origin": "change" }
+      "docsSite": [
+        "settings"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
     }
   ],
   "exclusions": []

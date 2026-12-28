@@ -849,10 +849,16 @@ export function frameStylesheet(): string {
  */
 export const PANEL_BASE_STYLE = `
   /* On a theme's glass a raised box is a light tint of the pane, so the light
-     still shows through it; a menu over the panel's own words stays solid. */
+     still shows through it. What floats over the panel's own words stays solid:
+     the shared menus and labels here, and a panel's own by reading --solid-bg-*. */
+  :root { --solid-bg-2: var(--bg-2); --solid-bg-3: var(--bg-3); }
   body > * {
     --bg-2: var(--pane-raised-2, inherit);
     --bg-3: var(--pane-raised-3, inherit);
+  }
+  [role="menu"], [role="dialog"], [role="tooltip"], [data-icon-label], [data-inf-private-label] {
+    --bg-2: var(--solid-bg-2);
+    --bg-3: var(--solid-bg-3);
   }
   :root, [data-theme] { --acrylic-bg: var(--bg-2); }
   html, body { margin: 0; padding: 0; background: transparent; }

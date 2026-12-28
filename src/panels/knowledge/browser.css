@@ -338,12 +338,12 @@
 }
 
 .fm-kg-tag {
-  fill: var(--bg-2);
+  fill: var(--solid-bg-2, var(--bg-2));
   fill-opacity: 0.93;
 }
 
 .fm-kg-predicate-tag {
-  fill: var(--bg-2);
+  fill: var(--solid-bg-2, var(--bg-2));
   stroke: var(--line-2);
 }
 
