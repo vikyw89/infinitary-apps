@@ -127,6 +127,19 @@ it("keeps own themes' looks in files of their own, out of what an older version 
   expect(again.ownListCopy()?.themes).toEqual([square]);
   joined.keepOwnListCopy({ styles: [], themes: [plain] });
   expect(new JoinedHome(dir).ownListCopy()?.themes).toEqual([plain]);
+
+  // The approved plan for the glass theme: a version between reads the looks strictly too, so the
+  // later values have files of their own beside them.
+  const glassy = {
+    ...plain,
+    look: { corners: 22, glass: 30, scrollBar: { width: 4, floating: true as const } },
+  };
+  joined.keepOwnListCopy({ styles: [], themes: [glassy] });
+  expect(file("own-list-looks.json")).toMatchObject({
+    looks: { "own-square": { corners: 22, scrollBar: { width: 4 } } },
+  });
+  expect(JSON.stringify(file("own-list-looks.json"))).not.toMatch(/glass|floating/);
+  expect(new JoinedHome(dir).ownListCopy()?.themes).toEqual([glassy]);
 });
 
 it("keeps a window's color theme beside its look, where an older version still reads the look", () => {

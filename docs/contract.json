@@ -135673,8 +135673,34 @@
                           "description": "#rrggbb",
                           "type": "string",
                           "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "floating": {
+                          "description": "a rounded bar with no rail, shown while scrolling or pointing and faded after, on every computer; left out, the bar stays in sight where the system shows scroll bars",
+                          "type": "boolean",
+                          "const": true
                         }
                       }
+                    },
+                    "glass": {
+                      "description": "how clear cards, side panels and the message box are, 0 solid to 60 clearest; lowered where words would be hard to read",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 60
+                    },
+                    "light": {
+                      "description": "strength of the soft light behind everything, in accent, hot and white, 0 none to 80; use it with glass",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 80
+                    },
+                    "motion": {
+                      "description": "when that light drifts on Home: never, working (while crew work, the usual) or always",
+                      "type": "string",
+                      "enum": [
+                        "never",
+                        "working",
+                        "always"
+                      ]
                     }
                   }
                 }
@@ -139460,8 +139486,34 @@
                           "description": "#rrggbb",
                           "type": "string",
                           "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "floating": {
+                          "description": "a rounded bar with no rail, shown while scrolling or pointing and faded after, on every computer; left out, the bar stays in sight where the system shows scroll bars",
+                          "type": "boolean",
+                          "const": true
                         }
                       }
+                    },
+                    "glass": {
+                      "description": "how clear cards, side panels and the message box are, 0 solid to 60 clearest; lowered where words would be hard to read",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 60
+                    },
+                    "light": {
+                      "description": "strength of the soft light behind everything, in accent, hot and white, 0 none to 80; use it with glass",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 80
+                    },
+                    "motion": {
+                      "description": "when that light drifts on Home: never, working (while crew work, the usual) or always",
+                      "type": "string",
+                      "enum": [
+                        "never",
+                        "working",
+                        "always"
+                      ]
                     }
                   }
                 }
@@ -141325,9 +141377,35 @@
                               "description": "#rrggbb",
                               "type": "string",
                               "pattern": "^#[0-9a-fA-F]{6}$"
+                            },
+                            "floating": {
+                              "description": "a rounded bar with no rail, shown while scrolling or pointing and faded after, on every computer; left out, the bar stays in sight where the system shows scroll bars",
+                              "type": "boolean",
+                              "const": true
                             }
                           },
                           "additionalProperties": false
+                        },
+                        "glass": {
+                          "description": "how clear cards, side panels and the message box are, 0 solid to 60 clearest; lowered where words would be hard to read",
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 60
+                        },
+                        "light": {
+                          "description": "strength of the soft light behind everything, in accent, hot and white, 0 none to 80; use it with glass",
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 80
+                        },
+                        "motion": {
+                          "description": "when that light drifts on Home: never, working (while crew work, the usual) or always",
+                          "type": "string",
+                          "enum": [
+                            "never",
+                            "working",
+                            "always"
+                          ]
                         }
                       },
                       "additionalProperties": false
@@ -143162,8 +143240,34 @@
                           "description": "#rrggbb",
                           "type": "string",
                           "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "floating": {
+                          "description": "a rounded bar with no rail, shown while scrolling or pointing and faded after, on every computer; left out, the bar stays in sight where the system shows scroll bars",
+                          "type": "boolean",
+                          "const": true
                         }
                       }
+                    },
+                    "glass": {
+                      "description": "how clear cards, side panels and the message box are, 0 solid to 60 clearest; lowered where words would be hard to read",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 60
+                    },
+                    "light": {
+                      "description": "strength of the soft light behind everything, in accent, hot and white, 0 none to 80; use it with glass",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 80
+                    },
+                    "motion": {
+                      "description": "when that light drifts on Home: never, working (while crew work, the usual) or always",
+                      "type": "string",
+                      "enum": [
+                        "never",
+                        "working",
+                        "always"
+                      ]
                     }
                   }
                 }
@@ -145028,8 +145132,34 @@
                           "description": "#rrggbb",
                           "type": "string",
                           "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "floating": {
+                          "description": "a rounded bar with no rail, shown while scrolling or pointing and faded after, on every computer; left out, the bar stays in sight where the system shows scroll bars",
+                          "type": "boolean",
+                          "const": true
                         }
                       }
+                    },
+                    "glass": {
+                      "description": "how clear cards, side panels and the message box are, 0 solid to 60 clearest; lowered where words would be hard to read",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 60
+                    },
+                    "light": {
+                      "description": "strength of the soft light behind everything, in accent, hot and white, 0 none to 80; use it with glass",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 80
+                    },
+                    "motion": {
+                      "description": "when that light drifts on Home: never, working (while crew work, the usual) or always",
+                      "type": "string",
+                      "enum": [
+                        "never",
+                        "working",
+                        "always"
+                      ]
                     }
                   }
                 }
@@ -146893,9 +147023,35 @@
                               "description": "#rrggbb",
                               "type": "string",
                               "pattern": "^#[0-9a-fA-F]{6}$"
+                            },
+                            "floating": {
+                              "description": "a rounded bar with no rail, shown while scrolling or pointing and faded after, on every computer; left out, the bar stays in sight where the system shows scroll bars",
+                              "type": "boolean",
+                              "const": true
                             }
                           },
                           "additionalProperties": false
+                        },
+                        "glass": {
+                          "description": "how clear cards, side panels and the message box are, 0 solid to 60 clearest; lowered where words would be hard to read",
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 60
+                        },
+                        "light": {
+                          "description": "strength of the soft light behind everything, in accent, hot and white, 0 none to 80; use it with glass",
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 80
+                        },
+                        "motion": {
+                          "description": "when that light drifts on Home: never, working (while crew work, the usual) or always",
+                          "type": "string",
+                          "enum": [
+                            "never",
+                            "working",
+                            "always"
+                          ]
                         }
                       },
                       "additionalProperties": false
@@ -148737,8 +148893,34 @@
                               "description": "#rrggbb",
                               "type": "string",
                               "pattern": "^#[0-9a-fA-F]{6}$"
+                            },
+                            "floating": {
+                              "description": "a rounded bar with no rail, shown while scrolling or pointing and faded after, on every computer; left out, the bar stays in sight where the system shows scroll bars",
+                              "type": "boolean",
+                              "const": true
                             }
                           }
+                        },
+                        "glass": {
+                          "description": "how clear cards, side panels and the message box are, 0 solid to 60 clearest; lowered where words would be hard to read",
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 60
+                        },
+                        "light": {
+                          "description": "strength of the soft light behind everything, in accent, hot and white, 0 none to 80; use it with glass",
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 80
+                        },
+                        "motion": {
+                          "description": "when that light drifts on Home: never, working (while crew work, the usual) or always",
+                          "type": "string",
+                          "enum": [
+                            "never",
+                            "working",
+                            "always"
+                          ]
                         }
                       }
                     }
@@ -148919,9 +149101,35 @@
                               "description": "#rrggbb",
                               "type": "string",
                               "pattern": "^#[0-9a-fA-F]{6}$"
+                            },
+                            "floating": {
+                              "description": "a rounded bar with no rail, shown while scrolling or pointing and faded after, on every computer; left out, the bar stays in sight where the system shows scroll bars",
+                              "type": "boolean",
+                              "const": true
                             }
                           },
                           "additionalProperties": false
+                        },
+                        "glass": {
+                          "description": "how clear cards, side panels and the message box are, 0 solid to 60 clearest; lowered where words would be hard to read",
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 60
+                        },
+                        "light": {
+                          "description": "strength of the soft light behind everything, in accent, hot and white, 0 none to 80; use it with glass",
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 80
+                        },
+                        "motion": {
+                          "description": "when that light drifts on Home: never, working (while crew work, the usual) or always",
+                          "type": "string",
+                          "enum": [
+                            "never",
+                            "working",
+                            "always"
+                          ]
                         }
                       },
                       "additionalProperties": false
@@ -150976,8 +151184,34 @@
                           "description": "#rrggbb",
                           "type": "string",
                           "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "floating": {
+                          "description": "a rounded bar with no rail, shown while scrolling or pointing and faded after, on every computer; left out, the bar stays in sight where the system shows scroll bars",
+                          "type": "boolean",
+                          "const": true
                         }
                       }
+                    },
+                    "glass": {
+                      "description": "how clear cards, side panels and the message box are, 0 solid to 60 clearest; lowered where words would be hard to read",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 60
+                    },
+                    "light": {
+                      "description": "strength of the soft light behind everything, in accent, hot and white, 0 none to 80; use it with glass",
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 80
+                    },
+                    "motion": {
+                      "description": "when that light drifts on Home: never, working (while crew work, the usual) or always",
+                      "type": "string",
+                      "enum": [
+                        "never",
+                        "working",
+                        "always"
+                      ]
                     }
                   }
                 }
@@ -153685,8 +153919,34 @@
                               "description": "#rrggbb",
                               "type": "string",
                               "pattern": "^#[0-9a-fA-F]{6}$"
+                            },
+                            "floating": {
+                              "description": "a rounded bar with no rail, shown while scrolling or pointing and faded after, on every computer; left out, the bar stays in sight where the system shows scroll bars",
+                              "type": "boolean",
+                              "const": true
                             }
                           }
+                        },
+                        "glass": {
+                          "description": "how clear cards, side panels and the message box are, 0 solid to 60 clearest; lowered where words would be hard to read",
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 60
+                        },
+                        "light": {
+                          "description": "strength of the soft light behind everything, in accent, hot and white, 0 none to 80; use it with glass",
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 80
+                        },
+                        "motion": {
+                          "description": "when that light drifts on Home: never, working (while crew work, the usual) or always",
+                          "type": "string",
+                          "enum": [
+                            "never",
+                            "working",
+                            "always"
+                          ]
                         }
                       }
                     }
@@ -219834,8 +220094,34 @@
                               "description": "#rrggbb",
                               "type": "string",
                               "pattern": "^#[0-9a-fA-F]{6}$"
+                            },
+                            "floating": {
+                              "description": "a rounded bar with no rail, shown while scrolling or pointing and faded after, on every computer; left out, the bar stays in sight where the system shows scroll bars",
+                              "type": "boolean",
+                              "const": true
                             }
                           }
+                        },
+                        "glass": {
+                          "description": "how clear cards, side panels and the message box are, 0 solid to 60 clearest; lowered where words would be hard to read",
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 60
+                        },
+                        "light": {
+                          "description": "strength of the soft light behind everything, in accent, hot and white, 0 none to 80; use it with glass",
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 80
+                        },
+                        "motion": {
+                          "description": "when that light drifts on Home: never, working (while crew work, the usual) or always",
+                          "type": "string",
+                          "enum": [
+                            "never",
+                            "working",
+                            "always"
+                          ]
                         }
                       }
                     }

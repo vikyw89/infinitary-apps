@@ -1,6 +1,8 @@
 import * as m from "@shared/i18n/messages.generated";
 import type { SidePanelSize } from "@shared/plugins/manifest";
 import type React from "react";
+import { useEffect, useRef } from "react";
+import { playThemeStripe } from "../app/themeStripe";
 import { IconButton, PanelExpandChevron, StatusDot } from "../design";
 
 export type SidePanelChromeProps = {
@@ -91,6 +93,13 @@ export function SidePanelChrome({
   moveKeys,
   children,
 }: SidePanelChromeProps) {
+  const section = useRef<HTMLElement>(null);
+  const wasCollapsed = useRef(collapsed);
+  useEffect(() => {
+    if (wasCollapsed.current && !collapsed && section.current)
+      playThemeStripe(section.current, "panel");
+    wasCollapsed.current = collapsed;
+  }, [collapsed]);
   const showCompact = collapsed && compact != null;
   const showTitle = !(showCompact && compactReplacesTitle);
   // With no maker's name or summary, the title's run takes the header's
@@ -112,9 +121,13 @@ export function SidePanelChrome({
       // One of the window's parts F6 moves between (app/regions.ts).
       data-window-region="panel"
       // No fill and no border, so the clip is a plain rectangle: a rounded
-      // one cuts the scrollbar and the rows at corners nothing draws.
+      // one cuts the scrollbar and the rows at corners nothing draws. Only a
+      // theme's glass draws them, and rounds the clip with them.
+      ref={section}
       style={{
-        background: "transparent",
+        background: "var(--pane-bg)",
+        borderRadius: "calc(var(--pane, 0) * var(--radius-l))",
+        boxShadow: "var(--pane-shadow)",
         overflow: "hidden",
         display: hidden ? "none" : "flex",
         flexDirection: "column",
@@ -256,7 +269,7 @@ export function SidePanelChrome({
             // and a fill body pads it instead.
             padding:
               size === "content"
-                ? "0 var(--space-4) var(--space-4)"
+                ? "0 calc(var(--space-4) - var(--pane-bar-right, 0px)) var(--space-4) calc(var(--space-4) - var(--pane-bar-left, 0px))"
                 : "0 calc(var(--space-4) + var(--rail-bar-right, 0px)) var(--space-4) calc(var(--space-4) + var(--rail-bar-left, 0px))",
             fontSize: "var(--text-sm)",
             lineHeight: "var(--leading-body)",

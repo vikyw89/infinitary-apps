@@ -101,7 +101,7 @@ import {
 import { DEFAULT_SHARING, type Sharing, sharingSchema } from "@shared/sharing";
 import { DEFAULT_SUMMARY_POINT, type SummaryPoint, summaryPointSchema } from "@shared/summaryPoint";
 import { tagCheckReachSchema } from "@shared/tagCheck";
-import { joinLooks, splitLooks, themeLooksSchema } from "@shared/themeLook";
+import { joinLooks, splitLooks, themeGlassesSchema, themeLooksSchema } from "@shared/themeLook";
 import { type VideoGenerationChoice, videoModelSchema } from "@shared/videoGeneration";
 import {
   isSearchService,
@@ -289,6 +289,8 @@ const savedLiveVoiceKeySchema = z.looseObject({ ref: z.string().min(1) });
 const ownColorThemesRowSchema = z.strictObject({ themes: ownColorThemesSchema });
 /** The `own-theme-looks` row: their looks by theme id, apart since an older build reads the themes' row strictly. */
 const ownThemeLooksRowSchema = z.strictObject({ looks: themeLooksSchema });
+/** The `own-theme-glass` row: the looks' later values, apart since an older build reads the looks' row strictly. */
+const ownThemeGlassRowSchema = z.strictObject({ glasses: themeGlassesSchema });
 
 /**
  * The `crew-labels` row's choice, Task key or Short title: Model and Off are
@@ -897,7 +899,12 @@ export class SettingsStore {
     const themes = ownColorThemesRowSchema.safeParse(this.get("own-color-themes"));
     if (!themes.success) return [];
     const looks = ownThemeLooksRowSchema.safeParse(this.get("own-theme-looks"));
-    return joinLooks(themes.data.themes, looks.success ? looks.data.looks : {});
+    const glasses = ownThemeGlassRowSchema.safeParse(this.get("own-theme-glass"));
+    return joinLooks(
+      themes.data.themes,
+      looks.success ? looks.data.looks : {},
+      glasses.success ? glasses.data.glasses : {},
+    );
   }
 
   /** Saves either half given; an empty half removes its row. */
@@ -907,11 +914,13 @@ export class SettingsStore {
       else this.set("ambient-own-styles", { styles: change.styles });
     }
     if (change.themes !== undefined) {
-      const { themes, looks } = splitLooks(change.themes);
+      const { themes, looks, glasses } = splitLooks(change.themes);
       if (change.themes.length === 0) this.remove("own-color-themes");
       else this.set("own-color-themes", { themes });
       if (Object.keys(looks).length === 0) this.remove("own-theme-looks");
       else this.set("own-theme-looks", { looks });
+      if (Object.keys(glasses).length === 0) this.remove("own-theme-glass");
+      else this.set("own-theme-glass", { glasses });
     }
     return this.getOwnList();
   }

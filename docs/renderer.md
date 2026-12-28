@@ -66,6 +66,11 @@ and the body around that frame draws nothing in its strip,
 so one bar shows (#807);
 a list short enough not to scroll leaves the body's bar in sight.
 The pictures `capture_panel` takes carry the root's mark, its direction and the panel's rail, so they show the same bars (`src/main/host/panelCaptureDocument.ts`).
+An own theme may float the bar (`docs/themes.md`, "A theme's look"): `--bar-floats` marks every document whatever the system's bars do,
+the thumb is rounded and centered in the strip,
+and `data-bar-lit` shows it on a list while it scrolls or the pointer moves over it,
+then for a second, before `--bar-shown` fades it out.
+`followScrollBars` and the frame bridge each do this for their own document; high contrast keeps the system's bar.
 `tests/e2e/scroll-bars.spec.ts` reads every bar in the window and its pages, drags each from 9 px inside its edge, and on a Mac switches the bars while the app runs.
 
 ## Task record and content-panel sizing

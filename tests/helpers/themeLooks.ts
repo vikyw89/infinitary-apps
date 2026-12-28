@@ -54,8 +54,12 @@ export function randomLook(next: () => number): ThemeLook {
           scrollBar: {
             ...(has() ? { width: within(2, 12) } : {}),
             ...(has() ? { color: randomColor(next) } : {}),
+            ...(has() ? { floating: true as const } : {}),
           },
         }
       : {}),
+    ...(has() ? { glass: within(0, 60) } : {}),
+    ...(has() ? { light: within(0, 80) } : {}),
+    ...(has() ? { motion: pickFrom(next, ["never", "working", "always"] as const) } : {}),
   };
 }

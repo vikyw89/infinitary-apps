@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { playThemeStripe } from "../app/themeStripe";
 import { readingScrollTop } from "./cardKeys";
 import { handleCardCursorKey } from "./cardVisual";
 
@@ -18,6 +19,8 @@ export const useStageRole = () => useContext(StageRoleContext);
 const StageFocusableContext = createContext(true);
 export const useStageFocusable = () => useContext(StageFocusableContext);
 let initialSurfacePainted = false;
+/** Entries this window has shown, so a card's arrival is marked once however often it is paged to. */
+const shownEntries = new Set<string>();
 const BodyEntranceContext = createContext({ reveal: false, onDrawn: () => {} });
 
 /** What a stack entry is on the stage (`stageSlots.ts`). */
@@ -69,6 +72,15 @@ export function StageEntry({
   if (ready && !arrived) setArrived(true);
   const [bodyDrawn, setBodyDrawn] = useState(false);
   const onDrawn = useCallback(() => setBodyDrawn(true), []);
+  const entry = useRef<HTMLDivElement>(null);
+  const [firstEntry] = useState(() => !initialSurfacePainted);
+  useEffect(() => {
+    if (role !== "shown" || !arrived) return;
+    const arrives = !shownEntries.has(entryId);
+    shownEntries.add(entryId);
+    if (entry.current && (reveal || (arrives && !firstEntry)))
+      playThemeStripe(entry.current, "card");
+  }, [role, arrived, entryId, reveal, firstEntry]);
   useEffect(() => {
     if (role === "shown") initialSurfacePainted = true;
   }, [role]);
@@ -77,6 +89,7 @@ export function StageEntry({
       <EntranceContext.Provider value={reveal}>
         <BodyEntranceContext.Provider value={{ reveal: reveal && !bodyDrawn, onDrawn }}>
           <div
+            ref={entry}
             data-stage-entry={role}
             data-stage-entry-id={entryId}
             data-stage-reveal={reveal && arrived ? "entrance" : "static"}

@@ -39,6 +39,7 @@ What a view keeps is `JoinedHome`'s (`src/core/devices/joinedHome.ts`) and the l
 | `smaller-size.json` | The size of that look when it is below 100%, beside it so an older version still reads `appearance.json`, which keeps 100% meanwhile (`docs/saved-data-compatibility.md`, "Sizes below 100%") |
 | `own-color-themes.json` | The person's own color themes that look can wear, beside it for the same reason; since the other Mac keeps them, a copy of the shown first mate's list ("Your own styles and themes" below) |
 | `own-theme-looks.json` | Those themes' looks, by theme id, apart since an older version reads the themes strictly (`docs/themes.md`, "A theme's look") |
+| `own-theme-glass.json` | Those looks' glass, light, motion and floating bar, by theme id, apart since an older version reads the looks strictly |
 | `own-list-joined.json` | That this Mac's own styles and themes joined the other Mac's list once, so no later connect joins them again; it goes with the grant |
 | `own-list.json` | The other Mac's list of own styles and themes as this Mac last heard it, which says which picks came from it ("Your own styles and themes" below); it goes with the grant |
 | `own-list-looks.json` | The looks of that list's themes, apart for the same reason; it goes with the grant |
@@ -877,7 +878,7 @@ Each computer keeps only which one it plays and wears, by id, in its own look.
 - **Reading.**
   A view reads the list with `inf:settings:own-list:get` and keeps it in its look's lists (`ViewLook.keepList`), so the window still shows it while the other Mac is out of reach.
   It also keeps it as that first mate's own copy,
-  `own-list.json` with its themes' looks in `own-list-looks.json`,
+  `own-list.json` with its themes' looks in `own-list-looks.json` and the looks' later values in `own-list-glass.json`,
   in that first mate's folder,
   written after the look,
   so a computer that keeps several first mates knows which picks came from which list.

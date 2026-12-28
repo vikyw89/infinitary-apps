@@ -367,6 +367,7 @@ export const DESKTOP_SUITES = [
   "task-timeline-tab.spec.ts",
   "terminal-step.spec.ts",
   "their-own-story.spec.ts",
+  "theme-glass.spec.ts",
   "timeline-migration.spec.ts",
   "token-dashboard.spec.ts",
   "tool-repetition.spec.ts",

@@ -7,6 +7,7 @@ import {
   themeRule,
 } from "@shared/colorThemes";
 import type { Theme } from "@shared/preferences";
+import type { ThemeLook } from "@shared/themeLook";
 import { useSyncExternalStore } from "react";
 
 /**
@@ -44,6 +45,15 @@ function onColorsChange(listener: () => void): () => void {
 /** A number that moves each time the window's colors change, base or theme. */
 export function useThemeColorsDrawn(): number {
   return useSyncExternalStore(onColorsChange, readDrawn, readDrawn);
+}
+
+/** The look of the person's own theme the window wears; undefined on any other. */
+export function wornLook(): ThemeLook | undefined {
+  return own.find((theme) => theme.id === chosen)?.look;
+}
+
+export function useWornLook(): ThemeLook | undefined {
+  return useSyncExternalStore(onColorsChange, wornLook, wornLook);
 }
 
 /**

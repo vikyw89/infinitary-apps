@@ -446,7 +446,10 @@ it("leaves each own theme's look out of what a view without theme-looks is answe
       captain: "#b99aff",
     },
   };
-  const themes = [{ ...plain, look: { corners: 0, glow: 0, quietText: "text" as const } }];
+  const five = { corners: 0, glow: 0, quietText: "text" as const };
+  const themes = [
+    { ...plain, look: { ...five, glass: 30, scrollBar: { floating: true as const } } },
+  ];
   const appearance = { ...DEFAULT_SHELL_PREFERENCES.appearance, ownColorThemes: themes };
   const list = { styles: [], themes };
   const phone = {
@@ -475,7 +478,10 @@ it("leaves each own theme's look out of what a view without theme-looks is answe
     "shared-own-list",
   ];
   const older = await connectClient(grant, { changes });
-  const current = await connectClient(grant, { changes: [...changes, "theme-looks"] });
+  const between = await connectClient(grant, { changes: [...changes, "theme-looks"] });
+  const current = await connectClient(grant, {
+    changes: [...changes, "theme-looks", "theme-glass"],
+  });
   const plainList = { styles: [], themes: [plain] };
   expect(await older.invoke("inf:settings:appearance:get", [])).toEqual({
     ...appearance,
@@ -489,6 +495,17 @@ it("leaves each own theme's look out of what a view without theme-looks is answe
   expect(await older.invoke("inf:settings:own-themes:get", [])).toEqual({ themes: [phone] });
   expect(await current.invoke("inf:settings:appearance:get", [])).toEqual(appearance);
   expect(await current.invoke("inf:settings:own-list:get", [])).toEqual(list);
+  // The approved plan for the glass theme: a view that reads looks but not glass gets the rest of each.
+  const without = [{ ...plain, look: five }];
+  expect(await between.invoke("inf:settings:appearance:get", [])).toEqual({
+    ...appearance,
+    ownColorThemes: without,
+  });
+  expect(await between.invoke("inf:settings:own-list:get", [])).toEqual({
+    ...list,
+    themes: without,
+  });
+  await between.close();
   await older.close();
   await current.close();
 });

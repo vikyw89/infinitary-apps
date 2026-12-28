@@ -848,6 +848,13 @@ export function frameStylesheet(): string {
  * either realm.
  */
 export const PANEL_BASE_STYLE = `
+  /* On a theme's glass a raised box is a light tint of the pane, so the light
+     still shows through it; a menu over the panel's own words stays solid. */
+  body > * {
+    --bg-2: var(--pane-raised-2, inherit);
+    --bg-3: var(--pane-raised-3, inherit);
+  }
+  :root, [data-theme] { --acrylic-bg: var(--bg-2); }
   html, body { margin: 0; padding: 0; background: transparent; }
   body {
     /* The panel body in the window is a scroll container, so the margins of

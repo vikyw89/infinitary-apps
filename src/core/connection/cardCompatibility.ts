@@ -19,9 +19,11 @@ import {
   FSEVENTSD_RESTART_OP,
 } from "@shared/hostOps";
 import { saidSchema, wordedLine } from "@shared/i18n/said";
+import type { SavedOwnTheme } from "@shared/ownColorThemes";
 import { withoutPlanStepsPanel } from "@shared/planStepsInBody";
 import { secretKeepFields } from "@shared/secrets";
 import { PHONE_TAILSCALE_CHANGE } from "@shared/tailscale";
+import { withoutGlass } from "@shared/themeLook";
 import { PACKAGE_KEPT_COPY_CHANGE } from "@shared/workUpdate";
 import { contractChange, listsChange } from "./contractChanges";
 import { type JournalEntry, pushFrameIn } from "./journal";
@@ -70,6 +72,10 @@ export const OWN_COLOR_THEMES = contractChange("own-color-themes");
 export const THEME_LOOKS = contractChange("theme-looks");
 /** What `unreadLook` names for a view without `theme-looks`: a field of each own theme, not of the look. */
 export const THEME_LOOKS_UNREAD = "ownColorThemes.look";
+/** A look's glass, light, motion and floating bar (`theme-glass.md`). */
+export const THEME_GLASS = contractChange("theme-glass");
+/** What `unreadLook` names for a view without `theme-glass`: fields of each own theme's look. */
+export const THEME_GLASS_UNREAD = "ownColorThemes.look.glass";
 export const AMBIENT_OWN_STYLES = contractChange("ambient-own-styles");
 /** Own styles past the 12 an older view reads (`ambient-own-styles-uncapped.md`). */
 export const AMBIENT_OWN_STYLES_UNCAPPED = contractChange("ambient-own-styles-uncapped");
@@ -507,8 +513,7 @@ export function lookFor(channel: string, value: unknown, unread: readonly string
     };
   }
   if (channel === "inf:settings:appearance:get") return appearanceFor(value, unread);
-  if (THEME_LIST_CHANNELS.has(channel) && unread.includes(THEME_LOOKS_UNREAD))
-    return withoutThemeLooks(value);
+  if (THEME_LIST_CHANNELS.has(channel)) return themeListFor(channel, value, unread);
   if (
     unread.includes(CREW_GROUPING_NONE_UNREAD) &&
     (channel === "inf:settings:crew-grouping:get" || channel === "inf:settings:crew-grouping:set")
@@ -720,12 +725,25 @@ const THEME_LIST_CHANNELS: ReadonlySet<string> = new Set([
   "inf:settings:own-themes:get",
 ]);
 
-function withoutThemeLooks(value: object): object {
+/** Own themes as a view reads them: whole, with a look's first values only, or their colors alone. */
+function themesFor(themes: readonly unknown[], unread: readonly string[]): unknown[] {
+  if (unread.includes(THEME_LOOKS_UNREAD)) return themes.map((theme) => without(theme, ["look"]));
+  return unread.includes(THEME_GLASS_UNREAD)
+    ? withoutGlass(themes as readonly SavedOwnTheme[])
+    : [...themes];
+}
+
+function themeListFor(channel: string, value: object, unread: readonly string[]): object {
   const list = "list" in value ? value.list : undefined;
-  if (list && typeof list === "object") return { ...value, list: withoutThemeLooks(list) };
-  return "themes" in value && Array.isArray(value.themes)
-    ? { ...value, themes: value.themes.map((theme) => without(theme, ["look"])) }
-    : value;
+  if (list && typeof list === "object")
+    return { ...value, list: themeListFor(channel, list, unread) };
+  if (!("themes" in value && Array.isArray(value.themes))) return value;
+  // The worked-out themes' looks are stylesheet properties, already without glass (`ownThemesRead`).
+  const reads =
+    channel === "inf:settings:own-themes:get"
+      ? unread.filter((field) => field !== THEME_GLASS_UNREAD)
+      : unread;
+  return { ...value, themes: themesFor(value.themes, reads) };
 }
 
 /**
@@ -737,13 +755,8 @@ function appearanceFor(appearance: unknown, unread: readonly string[]): unknown 
   const read = without(appearance, unread);
   if (!read || typeof read !== "object") return read;
   const kept =
-    unread.includes(THEME_LOOKS_UNREAD) &&
-    "ownColorThemes" in read &&
-    Array.isArray(read.ownColorThemes)
-      ? {
-          ...read,
-          ownColorThemes: read.ownColorThemes.map((theme: unknown) => without(theme, ["look"])),
-        }
+    "ownColorThemes" in read && Array.isArray(read.ownColorThemes)
+      ? { ...read, ownColorThemes: themesFor(read.ownColorThemes, unread) }
       : read;
   const { size, crewGrouping } = kept as { size?: unknown; crewGrouping?: unknown };
   const sized =

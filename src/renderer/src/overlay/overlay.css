@@ -5,6 +5,8 @@ html[data-card-overlay] body {
   background: transparent;
 }
 html[data-card-overlay] {
+  /* Another app shows behind the card, not the theme's light its glass was worked out over. */
+  --acrylic-bg: var(--bg-2);
   /* The hide button's lane above the card: its 28 px, then the two 7 px
      peeks (CARD_PEEK_STEP) and a gap, so it never sits on the peeks. */
   --overlay-hide-lane: calc(28px + 14px + var(--space-2));

@@ -28,6 +28,9 @@ const LOOK_WORDS: Record<keyof ThemeLook, () => string> = {
   glow: m.settingsAppearanceThemeLookGlow,
   quietText: m.settingsAppearanceThemeLookQuietText,
   scrollBar: m.settingsAppearanceThemeLookScrollBar,
+  glass: m.settingsAppearanceThemeLookGlass,
+  light: m.settingsAppearanceThemeLookLight,
+  motion: m.settingsAppearanceThemeLookMotion,
 };
 
 /** The unseen radio a tile holds; the tile draws its focus (design/styles.css). */
@@ -57,7 +60,7 @@ function tileStyle(checked: boolean): CSSProperties {
 
 /**
  * A small window in the tile's own colors, corners and lines, drawn whatever
- * the window wears: its background, a card with a line of text, and the calm, working and
+ * the window wears: its background with any light over it, a card with a line of text, and the calm, working and
  * person's colors (docs/themes.md).
  */
 function Swatch({ tokens, corners }: Pick<Tile, "tokens" | "corners">) {
@@ -76,7 +79,9 @@ function Swatch({ tokens, corners }: Pick<Tile, "tokens" | "corners">) {
         height: 44,
         padding: 6,
         borderRadius: swatchCorner(6, corners),
-        background: tokens["--bg-0"],
+        background: tokens["--light-accent"]
+          ? `radial-gradient(circle at 0 0, ${tokens["--light-accent"]}, transparent 65%), radial-gradient(circle at 100% 40%, ${tokens["--light-hot"]}, transparent 65%), ${tokens["--bg-0"]}`
+          : tokens["--bg-0"],
         border: `1px solid ${tokens["--line-1"]}`,
       }}
     >
@@ -88,7 +93,7 @@ function Swatch({ tokens, corners }: Pick<Tile, "tokens" | "corners">) {
           gap: 4,
           padding: "5px 6px",
           borderRadius: swatchCorner(4, corners),
-          background: tokens["--bg-2"],
+          background: tokens["--glass-fill"] ?? tokens["--bg-2"],
         }}
       >
         <span

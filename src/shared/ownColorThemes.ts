@@ -17,7 +17,7 @@ import {
   type WorkedOutTheme,
   workOutTheme,
 } from "./colorThemes";
-import { settledLook, themeLookSchema } from "./themeLook";
+import { settledLook, themeLookSchema, withoutGlass } from "./themeLook";
 
 /** Each color's job, as the first mate is told it and as docs/themes.md's table says it. */
 // i18n-exempt: served to the first mate, a model, never shown
@@ -201,8 +201,13 @@ export function workedOwnThemes(saved: readonly SavedOwnTheme[]): WorkedOwnTheme
   });
 }
 
+/**
+ * What the phone's Yours reads. It draws no glass, light or floating bar, so
+ * its colors are worked out without them: text lifted for glass would sit on
+ * the phone's solid cards for no reason.
+ */
 export function ownThemesRead(appearance: { ownColorThemes?: readonly SavedOwnTheme[] }): {
   themes: WorkedOwnTheme[];
 } {
-  return { themes: workedOwnThemes(appearance.ownColorThemes ?? []) };
+  return { themes: workedOwnThemes(withoutGlass(appearance.ownColorThemes ?? [])) };
 }

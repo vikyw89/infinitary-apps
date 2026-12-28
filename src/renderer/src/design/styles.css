@@ -83,8 +83,14 @@ html[data-card-stack-open][data-prompt-on-panels]
    body paints --material-tint over it instead of the opaque void. When the
    person has asked macOS to reduce transparency, the void comes back. */
 html[data-window-material="translucent"] body {
-  /* The strength is the tint's actual opacity; an unset wash is clear (0%). */
-  background: color-mix(in srgb, var(--material-tint) var(--wash-strength, 0%), transparent);
+  /* The strength is the tint's actual opacity; an unset wash is clear (0%).
+     A theme with glass or light asks for at least its own (--wash-least),
+     since its floors are worked out over that much of the window's color. */
+  background: color-mix(
+    in srgb,
+    var(--material-tint) max(var(--wash-strength, 0%), var(--wash-least, 0%)),
+    transparent
+  );
   transition: background-color var(--dur-med) var(--ease-out);
 }
 /* While Settings shows, the same one tint rises to at least 65%, so its rows
@@ -294,13 +300,19 @@ html[data-rails-folded]:not([data-rails-folded-for-settings])
 [data-panel-draft] {
   --rail-bar-left: 0px;
   --rail-bar-right: 0px;
+  --pane-bar-left: 0px;
+  --pane-bar-right: 0px;
 }
+/* On a theme's glass (--pane) the panel ends at its own edge instead, and the
+   strip comes out of the body's gutter, so its content keeps its place. */
 [data-rail="left"] {
-  --rail-bar-left: var(--bar-room);
+  --rail-bar-left: calc(var(--bar-room) * (1 - var(--pane, 0)));
+  --pane-bar-left: calc(var(--bar-room) * var(--pane, 0));
 }
 [data-rail="right"],
 [data-panel-draft] {
-  --rail-bar-right: var(--bar-room);
+  --rail-bar-right: calc(var(--bar-room) * (1 - var(--pane, 0)));
+  --pane-bar-right: calc(var(--bar-room) * var(--pane, 0));
 }
 [data-rail] > :not([data-side-panel]),
 :is([data-rail], [data-panel-draft]) > [data-side-panel] > header {
@@ -732,4 +744,20 @@ html[data-panel-dragging] iframe {
 
 [data-side-panel-placement-y="bottom"]:not([hidden]) ~ [data-rail-more] {
   margin-top: 0;
+}
+
+/* The message box on a theme's glass: a thin edge in the theme's order of
+   colors (--glass-edge), over its hairline. No other theme draws it. */
+[data-voice-input-shell]::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: var(--glass-edge, none);
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  opacity: 0.75;
+  pointer-events: none;
 }

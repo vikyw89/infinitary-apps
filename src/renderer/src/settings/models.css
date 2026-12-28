@@ -234,7 +234,7 @@
   margin: 0;
   pointer-events: none;
   border-color: var(--accent);
-  background: var(--bg-2);
+  background: var(--settings-solid-bg-2, var(--bg-2));
   box-shadow: var(--shadow-2);
 }
 

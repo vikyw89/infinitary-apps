@@ -1,0 +1,129 @@
+/* The light behind the window (docs/themes.md, "A theme's light"): three
+   layers of soft ovals, larger than the window so their drift never shows an
+   edge. Only their transforms move, and each layer is held as a picture while
+   it does, so a step of the drift repaints nothing. */
+[data-theme-light] {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  contain: strict;
+  pointer-events: none;
+}
+[data-theme-light] > span {
+  position: absolute;
+  inset: -25%;
+}
+[data-theme-light][data-drifts] > span {
+  will-change: transform;
+}
+[data-theme-light] > [data-light="accent"] {
+  background:
+    radial-gradient(ellipse 46% 30% at 30% 20%, var(--light-accent), transparent),
+    radial-gradient(ellipse 46% 30% at 70% 80%, var(--light-accent), transparent);
+}
+[data-theme-light] > [data-light="hot"] {
+  background:
+    radial-gradient(ellipse 44% 26% at 72% 35%, var(--light-hot), transparent),
+    radial-gradient(ellipse 44% 26% at 28% 65%, var(--light-hot), transparent);
+}
+[data-theme-light] > [data-light="white"] {
+  background: radial-gradient(ellipse 48% 17% at 50% 50%, var(--light-white), transparent);
+}
+@media (prefers-reduced-transparency: reduce) {
+  [data-theme-light] {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  [data-theme-light] {
+    display: none;
+  }
+}
+
+/* One pass of the theme's stripe over an arriving card or an opening panel (./themeStripe.ts). */
+[data-theme-stripe] {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  border-radius: var(--radius-l);
+  pointer-events: none;
+}
+/* A panel holds the pass only while it plays, and one being dragged keeps its own place. */
+:where([data-side-panel]:has(> [data-theme-stripe])) {
+  position: relative;
+}
+[data-theme-stripe] > span {
+  --stripe-accent: color-mix(in srgb, var(--accent) 26%, transparent);
+  --stripe-hot: color-mix(in srgb, var(--hot) 26%, transparent);
+  position: absolute;
+  inset-block: -20%;
+  left: 0; /* physical: the stripe crosses the same way in every language */
+  width: 70%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--stripe-accent) 12% 26%,
+    var(--stripe-hot) 30% 42%,
+    rgba(255, 255, 255, 0.24) 46% 54%,
+    var(--stripe-hot) 58% 70%,
+    var(--stripe-accent) 74% 88%,
+    transparent
+  );
+}
+[data-theme-stripe="panel"] > span {
+  width: 120%;
+}
+
+/* Words that stand straight on the window (docs/themes.md, "A theme's
+   light"): the light behind them holds no floor, so under glass each group
+   gets a pane of its own. The pane reaches past the group by its shadow
+   alone, so nothing moves, and every other theme draws none of it. */
+[data-topbar-start]:has(> :not([hidden])),
+[data-topbar-actions]:has(> :not([hidden])),
+.fm-pf-pill:not(:hover, [aria-checked="true"], [data-pf-focused]),
+[data-card-pager] > div,
+[data-card-view-switch],
+[data-card-pager] [role="status"],
+[data-last-turn-pair],
+[data-settings-nav],
+[data-settings-section],
+.fm-crew-model-name[data-crew-model-name],
+.fm-stage-greeting-inner,
+[data-rail-more],
+[data-create-panel-slot] {
+  background-color: var(--pane-bg);
+}
+[data-topbar-start],
+[data-topbar-actions],
+[data-card-pager] > div,
+[data-card-view-switch],
+[data-card-pager] [role="status"] {
+  border-radius: calc(var(--pane, 0) * 999px);
+}
+[data-topbar-start]:has(> :not([hidden])),
+[data-topbar-actions]:has(> :not([hidden])) {
+  box-shadow: 0 0 0 calc(var(--pane, 0) * 4px) var(--pane-bg);
+}
+/* The title ends the group with no button's room around it. */
+[data-topbar-start] {
+  padding-inline-end: calc(var(--pane, 0) * var(--space-2));
+}
+[data-card-pager] > div,
+[data-card-view-switch],
+[data-card-pager] [role="status"] {
+  box-shadow: 0 0 0 calc(var(--pane, 0) * 3px) var(--pane-bg);
+}
+[data-last-turn-pair] {
+  border-radius: calc(var(--pane, 0) * var(--radius-s));
+  box-shadow: 0 0 0 calc(var(--pane, 0) * 5px) var(--pane-bg);
+}
+[data-settings-nav],
+[data-settings-section],
+.fm-stage-greeting-inner {
+  border-radius: calc(var(--pane, 0) * var(--radius-m));
+  box-shadow: 0 0 0 calc(var(--pane, 0) * 12px) var(--pane-bg);
+}
+.fm-crew-model-name {
+  box-shadow: 0 0 0 calc(var(--pane, 0) * 3px) var(--pane-bg);
+}

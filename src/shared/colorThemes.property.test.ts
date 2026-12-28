@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { seededRandom } from "../../tests/helpers/seededRandom";
+import { pickFrom, seededRandom } from "../../tests/helpers/seededRandom";
 import { randomLook, randomSeed } from "../../tests/helpers/themeLooks";
 import { contrast, shippedTokens, workOutTheme } from "./colorThemes";
 
@@ -103,6 +103,65 @@ describe("a theme's look, in any theme", () => {
     // Enough accepted themes set each value that the rule is tried on them, not skipped.
     for (const [value, count] of Object.entries(tried))
       expect(count, value).toBeGreaterThan(CASES / 20);
+  });
+
+  // The approved plan for the glass theme: on glass of any clearness over light of any strength,
+  // text reads at least 7:1, quiet text 4.5:1 and marks, faint words and the bar 3:1, wherever the
+  // light has drifted to and whatever mid-toned desktop shows through the window; on a panel's
+  // raised boxes every word a person reads keeps 4.5:1. A mid-toned background no color reads that
+  // well on, solid or not, gets white or black, the best there is.
+  it(`keeps every word on glass readable wherever the light is, over ${CASES} seeded themes`, () => {
+    const next = seededRandom(0x1a7);
+    const parts = (color: string) =>
+      color.startsWith("#")
+        ? [1, 3, 5].map((at) => Number.parseInt(color.slice(at, at + 2), 16)).concat(1)
+        : (color.match(/[\d.]+/g) ?? []).map(Number);
+    const lay = (color: string, share: number, ground: number[]) => {
+      const [r, g, b, alpha = 1] = parts(color);
+      const k = alpha * share;
+      return [r, g, b].map((value, i) => (value as number) * k + (ground[i] as number) * (1 - k));
+    };
+    const hex = (color: number[]) =>
+      `#${color.map((value) => Math.round(value).toString(16).padStart(2, "0")).join("")}`;
+    let tried = 0;
+    for (let i = 0; i < CASES; i++) {
+      const look = { ...randomLook(next), glass: Math.floor(next() * 61) };
+      const seed = randomSeed(next);
+      const worked = workOutTheme(seed, look);
+      const drawn = { ...worked.tokens, ...worked.look };
+      const at = (name: string) => drawn[name] as string;
+      if (worked.faults.length > 0 || !drawn["--glass-fill"]) continue;
+      tried += 1;
+      // Behind the pane: the window's color, whole or its least share over a mid grey, then each light at a random strength up to its own.
+      const wash = Number.parseFloat(at("--wash-least")) / 100;
+      for (const share of [1, wash]) {
+        let behind = lay(at("--bg-0"), share, [128, 128, 128]);
+        for (const light of ["--light-accent", "--light-hot", "--light-white"])
+          if (drawn[light]) behind = lay(at(light), pickFrom(next, [0, 1, next()]), behind);
+        const pane = lay(at("--glass-fill"), 1, behind);
+        const where = JSON.stringify({ seed, look, pane: hex(pane) });
+        const on = (name: string) => contrast(at(name), hex(pane));
+        // A drawn color is a whole number a channel, which can move a ratio by a few hundredths.
+        const near = 0.1;
+        const floor = (least: number, ground = hex(pane)) =>
+          Math.min(least, contrast(worked.base === "dark" ? "#ffffff" : "#000000", ground)) - near;
+        expect(on("--fg-1"), `text ${where}`).toBeGreaterThanOrEqual(floor(7));
+        expect(on("--fg-2"), `quiet ${where}`).toBeGreaterThanOrEqual(floor(4.5));
+        for (const mark of ["--fg-3", "--accent", "--hot", "--danger", "--captain"])
+          expect(on(mark), `${mark} ${where}`).toBeGreaterThanOrEqual(floor(3));
+        if (drawn["--bar-color"])
+          expect(on("--bar-color"), `bar ${where}`).toBeGreaterThanOrEqual(floor(3));
+        for (const box of ["--pane-raised-2", "--pane-raised-3"]) {
+          const raised = hex(lay(at(box), 1, pane));
+          for (const words of ["--fg-1", "--fg-2"])
+            expect(
+              contrast(at(words), raised),
+              `${words} on ${box} ${where}`,
+            ).toBeGreaterThanOrEqual(floor(4.5));
+        }
+      }
+    }
+    expect(tried).toBeGreaterThan(CASES / 10);
   });
 
   // Dark and Light are drawn by the app's own sheets; a look on their colors holds the same floors.

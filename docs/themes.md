@@ -55,7 +55,7 @@ Remove under them takes away the theme worn, on every computer, and Describe you
 
 ## A theme's look
 
-A person's own theme may also set how the app is drawn, as up to five values in its `look` (`themeLookSchema`, `src/shared/themeLook.ts`).
+A person's own theme may also set how the app is drawn, as up to eight values in its `look` (`themeLookSchema`, `src/shared/themeLook.ts`).
 Each value left out keeps what the app draws without it, so a theme of colors alone, a built-in theme, Dark and Light draw as they always have.
 
 | Value | What it takes | What it moves |
@@ -65,11 +65,17 @@ Each value left out keeps what the app draws without it, so a theme of colors al
 | `glow` | 0 to 100, the usual | The light around the focused message box and the first mate's halo. |
 | `quietText` | `#rrggbb`, or `text` for as bright as text | `--fg-2`: card paragraphs and other secondary words. |
 | `scrollBar` | `width`, 2 to 12 px, and `color` | The bar, on computers whose system shows scroll bars; one that hides them until a scroll keeps its own. |
+| `scrollBar.floating` | `true` | A rounded bar with no rail, on every computer: it shows while a list scrolls or the pointer moves over it, and fades about a second later (`docs/renderer.md`, "The one scroll bar"). |
+| `glass` | 0 solid to 60 clearest | How clear cards, side panels and the message box are ("A theme's glass" below). |
+| `light` | 0 none to 80 | The light behind everything ("A theme's light" below). |
+| `motion` | `never`, `working`, the usual, or `always` | When that light drifts, and whether a card or panel arrives with the stripe. |
 
 - **Floors.**
   Whatever is asked, quiet text reads at least 4.5:1, and the bar, at rest and under the pointer, at least 3:1, on each of the four surfaces.
   A look that sets lines or lowers the glow takes away what shows a field, so field outlines and the focus ring are then drawn in the text color, faded no further than 3:1.
-  Quiet text and the bar are moved in lightness only, and every move is named in `moved`, which the first mate passes on.
+  Under glass every floor is held on the brightest and the darkest the glass can be over the light, and glass too clear for that is made less clear.
+  A box raised inside a panel keeps its words at 4.5:1, not 7:1.
+  Quiet text and the bar are moved in lightness only, and every move, the glass's included, is named in `moved`, which the first mate passes on.
 - **What it never moves.**
   Status dots, radio buttons and switch thumbs stay round.
   Spacing, the lines between panels, background pictures and style sheets are not part of a theme.
@@ -81,6 +87,42 @@ Each value left out keeps what the app draws without it, so a theme of colors al
 - **In Settings.**
   A tile under Yours draws its theme's corners and lines, and one line under the worn theme names each value it sets.
 
+## A theme's glass
+
+Cards,
+side panels,
+a person's own panels among them,
+and the message box take `--pane-bg`:
+the theme's card color made see-through (`--glass-fill`),
+with a faint shine at the top and an edge in the light's colors on the message box.
+The glass is a clear fill over light that is soft already, never a blur of what is behind it (`docs/translucent-window.md`, "No new blur layers").
+A panel's own page sits on the panel's glass with no edit:
+its `--bg-2` and `--bg-3` are light tints there (`PANEL_BASE_STYLE`,
+`src/renderer/src/plugins/frames/frameStylesheet.ts`),
+and its content keeps its width.
+Menus, dialogs and anything else that floats over words stay solid.
+Reduce transparency makes every pane solid.
+
+Light with no glass draws solid panes, since words straight on the light hold no floor.
+For the same reason a group of words that stands on the window itself,
+such as the top bar,
+the card pager or the Settings tabs,
+gets a pane of its own under glass (`src/renderer/src/app/themeLight.css`):
+new words there join that list.
+Each rule is multiplied by `--pane`, which only a look with glass or light sets, so no other theme draws any of it.
+
+## A theme's light
+
+`ThemeLight` (`src/renderer/src/app/ThemeLight.tsx`) draws three layers of soft ovals behind the app, in the accent, hot and white, on Home and in Settings.
+Its drift moves only their transforms, ten steps a second, since a playing animation redraws the window on every frame and costs three times as much.
+It moves on Home alone, while the window is seen, no card is up and, for `working`, a crewmate works, and it stops where it is.
+The window's wash is at least 65% under it (`--wash-least`), so a bright desktop never takes the words' floor away.
+
+A card's first arrival and a panel's opening play one pass of the theme's stripe over the frame, 1.1 seconds long and at most 26% strong, never inside a page (`src/renderer/src/app/themeStripe.ts`).
+`motion: never` and reduced motion keep the light still and play no stripe, and reduced motion shows and hides a floating bar with no fade.
+Reduce transparency and high contrast draw no light.
+The phone draws none of this section or the last: it is sent the look without these values.
+
 ## Working out the tokens
 
 `workOutTheme` turns the six colors into every color token `colors.css` declares (`COLOR_TOKENS`, `src/shared/designTokens.ts`), in OKLab and OKLCH:
@@ -91,7 +133,17 @@ Each value left out keeps what the app draws without it, so a theme of colors al
 - **Surfaces.**
   `--bg-1` to `--bg-3` step from the background as Dark and Light step, in the background's hue, and a near-black window still gets cards a person can tell from it.
 - **Floors.**
-  Each color is moved in lightness only, never hue, until it reaches its floor (`FLOORS`): text 7:1, quiet text 4.5:1 and faint text 3:1 on the surface they read worst on, and `--accent`, `--hot`, `--danger` and `--captain` 3:1 on a card's `--bg-2`.
+  Each color is moved in lightness only,
+  never hue,
+  until it reaches its floor (`FLOORS`),
+  and on glass over a middle gray,
+  where no shade of it can,
+  becomes white or black:
+  text 7:1,
+  quiet text 4.5:1 and faint text 3:1 on the surface they read worst on,
+  and `--accent`,
+  `--hot`,
+  `--danger` and `--captain` 3:1 on a card's `--bg-2`.
   What moved is listed in `moved`.
 - **Distances.**
   `--accent` and `--hot`, and `--accent` and `--danger`, stay at least 0.12 apart in OKLab, and `--hot` and `--danger` at least 0.06 (`APART`), so a working crewmate never looks idle and an error never looks like a link.
@@ -116,7 +168,12 @@ A joined view keeps them in its own `own-color-themes.json`.
 Their looks are kept apart,
 by theme id,
 in the `own-theme-looks` row and a joined view's `own-theme-looks.json`,
-since an older build reads the themes strictly:
+since an older build reads the themes strictly.
+`scrollBar.floating`,
+`glass`,
+`light` and `motion` are kept apart once more,
+in `own-theme-glass` and `own-theme-glass.json`,
+since a build that knows only the first five values reads a look strictly too:
 it draws their colors,
 and the looks come back with a build that knows them.
 An older build writes only the `appearance` row, so when the saved base no longer matches it, the base wins and the window shows plain Dark or Light.
@@ -125,6 +182,7 @@ A theme name this build does not know stays saved and shows the base (`shownThem
 A view that does not list the `color-theme` contract change is never sent the field,
 and one that does not list `own-color-themes` is never sent `ownColorThemes` (`viewHello.ts`),
 nor one that does not list `theme-looks` a theme's look,
+nor one that does not list `theme-glass` the look's later values,
 so it never saves a look it cannot read back.
 A view keeps its own look, color theme included.
 
@@ -173,4 +231,4 @@ A pick no kept computer lists any longer, as when the computer that sent it remo
 ## What stays
 
 A color theme with no look leaves corners, lines, glow and the scroll bar as they are.
-Every color theme leaves `data-theme`, the picture pairs, the window material, the wash strength, shadows, fonts and a card's hand-written colors as they are.
+Every color theme with no glass or light leaves `data-theme`, the picture pairs, the window material, the wash strength, shadows, fonts and a card's hand-written colors as they are.

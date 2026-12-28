@@ -12,7 +12,7 @@ import type {
   PanelMountRefusal,
 } from "@shared/plugins/frameDocument";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { themeFrameStyle, useThemeColorsDrawn } from "../../app/colorTheme";
+import { themeFrameStyle, useThemeColorsDrawn, useWornLook } from "../../app/colorTheme";
 import { offerNotTypingKey } from "../../app/focusLanding";
 import { fontFrameStyle, useFontsDrawn } from "../../app/fonts";
 import { framePrivacy, useFramePrivacy } from "../../app/privateFrames";
@@ -384,6 +384,35 @@ export function useFrameController(
   useEffect(() => {
     controllerRef.current?.setTheme(theme, themeFrameStyle(theme));
   }, [theme, colorsDrawn]);
+
+  // Chromium backs a frame with an opaque color while its scheme differs from
+  // the page's, and may keep that color once both have changed, which hides
+  // the glass behind a page. Only a change of the element's own scheme makes
+  // it look again, so one follows once the page has answered in the new base,
+  // or at once for a page not born yet, which has no answer to give. A solid
+  // theme hides the color, so it is cleared once a theme with glass is worn.
+  const look = useWornLook();
+  const clearBase = look?.glass || look?.light ? theme : undefined;
+  const cleared = useRef(clearBase);
+  useEffect(() => {
+    if (cleared.current === clearBase) return;
+    cleared.current = clearBase;
+    if (!clearBase) return;
+    let stale = false;
+    void controllerRef.current?.heard().then(() => {
+      const frame = frameRef.current;
+      if (stale || !frame) return;
+      frame.style.colorScheme = clearBase === "dark" ? "light" : "dark";
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          frame.style.colorScheme = "";
+        }),
+      );
+    });
+    return () => {
+      stale = true;
+    };
+  }, [clearBase, frameRef]);
 
   // Whether the page hides personal details, as the window does (docs/private-details.md).
   const privacy = useFramePrivacy();

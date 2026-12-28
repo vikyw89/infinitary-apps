@@ -3,7 +3,15 @@
    styles a scroll bar (scripts/scroll-bars.ts). A constant bar on a Mac whose
    own bars hide would add something to look at, so the root carries
    `data-bars-take-room` only while the system's bars take room
-   (src/shared/scrollBars.ts). */
+   (src/shared/scrollBars.ts) - or while the theme's look floats the bar
+   (--bar-floats), which draws the same bar on every computer: rounded,
+   standing free inside its strip, and unseen until its list is scrolled or
+   pointed at. */
+@property --bar-shown {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
 :root {
   /* The strip a bar takes from its scroller, for a view that gives it room
      inside padding it already has; 0px while the system draws its own bars. */
@@ -42,23 +50,47 @@
       min-width: 32px;
       min-height: 32px;
       border: 0 solid transparent;
-      border-inline-start-width: calc(12px - var(--bar-width, 3px));
-      background: linear-gradient(var(--bar-color, var(--fg-3)), var(--bar-color, var(--fg-3)))
+      border-width: calc(var(--bar-floats, 0) * (12px - var(--bar-width, 3px)) / 2);
+      border-inline-start-width: calc(
+        (12px - var(--bar-width, 3px)) *
+        (1 - var(--bar-floats, 0) / 2)
+      );
+      border-radius: calc(var(--bar-floats, 0) * 6px);
+      background: linear-gradient(var(--bar-rest, var(--bar-color, var(--fg-3))) 0 0) padding-box
         no-repeat;
+    }
+    /* A floating bar rests clear (--bar-rest) and is drawn only on the list
+       being scrolled or pointed at (src/shared/scrollBars.ts), fading with
+       --bar-shown. Any other bar keeps its plain color above. */
+    :where(
+        :root[data-bars-take-room][data-bar-lit],
+        :root[data-bars-take-room] [data-bar-lit]
+      )::-webkit-scrollbar-thumb {
+      background-image: linear-gradient(
+        color-mix(in srgb, var(--bar-color, var(--fg-3)) calc(var(--bar-shown) * 100%), transparent)
+          0 0
+      );
     }
     :where(
         :root[data-bars-take-room],
         :root[data-bars-take-room] *
       )::-webkit-scrollbar-thumb:horizontal {
-      border-inline-start-width: 0;
-      border-block-start-width: calc(12px - var(--bar-width, 3px));
+      border-inline-start-width: calc(var(--bar-floats, 0) * (12px - var(--bar-width, 3px)) / 2);
+      border-block-start-width: calc(
+        (12px - var(--bar-width, 3px)) *
+        (1 - var(--bar-floats, 0) / 2)
+      );
     }
     :where(:root[data-bars-take-room], :root[data-bars-take-room] *)::-webkit-scrollbar-thumb:hover,
     :where(
         :root[data-bars-take-room],
         :root[data-bars-take-room] *
       )::-webkit-scrollbar-thumb:active {
-      border-inline-start-width: calc(12px - max(8px, var(--bar-width, 3px)));
+      border-width: calc(var(--bar-floats, 0) * (12px - max(8px, var(--bar-width, 3px))) / 2);
+      border-inline-start-width: calc(
+        (12px - max(8px, var(--bar-width, 3px))) *
+        (1 - var(--bar-floats, 0) / 2)
+      );
       background-image: linear-gradient(
         var(--bar-color-hover, var(--fg-2)),
         var(--bar-color-hover, var(--fg-2))
@@ -72,8 +104,15 @@
         :root[data-bars-take-room],
         :root[data-bars-take-room] *
       )::-webkit-scrollbar-thumb:horizontal:active {
-      border-inline-start-width: 0;
-      border-block-start-width: calc(12px - max(8px, var(--bar-width, 3px)));
+      border-inline-start-width: calc(
+        var(--bar-floats, 0) *
+        (12px - max(8px, var(--bar-width, 3px))) /
+        2
+      );
+      border-block-start-width: calc(
+        (12px - max(8px, var(--bar-width, 3px))) *
+        (1 - var(--bar-floats, 0) / 2)
+      );
     }
     /* A panel's page that scrolls its own list says so (data-inf-scrolls):
        while it does, that list's bar is the one to see, and the panel around
@@ -83,4 +122,8 @@
       background: none;
     }
   }
+}
+/* A panel's glass is rounded, so its bar ends before the corner. */
+[data-side-panel-body]::-webkit-scrollbar-track {
+  margin-block-end: calc(var(--pane, 0) * var(--radius-l) / 2);
 }

@@ -697,8 +697,8 @@ export function VoiceInput({
     padding: `0 ${ROW_GAP}px`,
     borderRadius: "var(--prompt-radius)",
     // Clear over the window material (docs/translucent-window.md): the
-    // hairline is the shell, the tint behind it the surface.
-    background: "transparent",
+    // hairline is the shell, the tint behind it the surface. A theme's glass fills it.
+    background: "var(--pane-bg)",
     border: `1px solid ${drop.over ? "var(--accent)" : recording || onCall || focus ? "var(--field-line, var(--line-2))" : "var(--field-line, var(--line-1))"}`,
     boxShadow:
       recording || onCall || drop.over

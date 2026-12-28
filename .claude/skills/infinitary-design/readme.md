@@ -205,7 +205,7 @@ The product feeling: **calm, peaceful, confident, futuristic, a bit of space-tra
   **Themes:** a color theme lays its own values over every color token (the app's `docs/themes.md`), so the two families hold in it too: its accent is the calm family and its hot and danger the hot one, kept apart by the theme's distance checks.
   A view reads only the tokens and never names a color a theme would have to override; words on an accent fill use `--on-accent`, never a fixed dark.
   A theme sits on Dark or Light, its base, so a view that asks `data-theme` still gets one of the two.
-  **A theme's look:** a person's own theme may also set corners, lines, glow, quiet text and the scroll bar (the app's `docs/themes.md`, "A theme's look"), so a view takes them from tokens too: a corner is a `--radius-*` token and never a number, and a field's or checkbox's outline is `var(--field-line, var(--line-1))`, which stays at 3:1 when a look takes the lines away.
+  **A theme's look:** a person's own theme may also set corners, lines, glow, quiet text, the scroll bar, glass, light and motion (the app's `docs/themes.md`, "A theme's look"), so a view takes them from tokens too: a corner is a `--radius-*` token and never a number, and a field's or checkbox's outline is `var(--field-line, var(--line-1))`, which stays at 3:1 when a look takes the lines away.
   A status dot and a radio button are `border-radius:50%`, never `--radius-pill`, so square corners leave them round.
   One accent at a time within each thing being read - a screen's chrome, and inside a card each figure on its own, so a card with several figures may light one element per figure; large areas are the tint over the desktop - `--material-tint`, the void at 40% by default - and read against the blurred desktop rather than as a fixed opaque color.
 - **Type:** Space Grotesk (UI/display, weights 300–600); JetBrains Mono (data).
@@ -282,6 +282,7 @@ The product feeling: **calm, peaceful, confident, futuristic, a bit of space-tra
 - **Scroll bars:** one bar everywhere, from `tokens/scrollbars.css`: a square-ended `--fg-3` bar 3px wide at its scroller's outer edge, 8px in `--fg-2` under the pointer or while dragged, inside a clear 12px strip a mouse can take, with no track and no arrow buttons; a sideways bar is the same along the foot.
   It draws only where the system's bars take room (Windows, Linux, and a Mac with a mouse or set to always show them); a Mac whose bars hide, the phones and high contrast keep the system's.
   A side panel's bar stands on the window's own edge, left or right, in every language; Activity's stands on its rail line.
+  A person's own theme may float it: rounded, centered in the strip, shown while scrolling or pointing and then faded, on every computer.
   Never style a scroll bar anywhere else (`scripts/scroll-bars.ts` refuses it), and give the strip room inside padding that is already there with `--bar-room`, so nothing moves whether or not bars take room.
 - **Data viz:** thin 2–3px bars, mono numerals, semantic pace colors; no chart junk.
 

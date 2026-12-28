@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "theme-glass",
+      "kind": "feature",
+      "area": "settings",
+      "title": "Give your own theme glass, light and motion",
+      "body": "A theme of your own can now turn cards, side panels and the message box to clear glass, over a soft light in the theme's colors that drifts while your crew works. A stripe of those colors crosses each card as it arrives, and the scroll bar can float: rounded, with no rail, there while you scroll and gone after. Ask your first mate for it, such as “make it a glass theme in the trans flag's colors”. Words stay readable wherever the light is, and a computer set to less motion or less transparency gets a still or a solid window. Your phone takes the theme's colors.",
+      "picture": {
+        "dark": "theme-glass-dark.webp",
+        "light": "theme-glass-light.webp",
+        "alt": "A card and a side panel of clear glass with rounded corners, over soft blue, pink and white light"
+      },
+      "noDocsSite": "Settings already says that a theme of your own can also change how Infinitary looks by asking; glass and light are asked for the same way.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

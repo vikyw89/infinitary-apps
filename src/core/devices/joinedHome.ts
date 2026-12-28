@@ -11,7 +11,7 @@ import {
   type SteppedDown,
   steppedDownSchema,
 } from "@shared/devices";
-import { ownColorThemesSchema } from "@shared/ownColorThemes";
+import { ownColorThemesSchema, type SavedOwnTheme } from "@shared/ownColorThemes";
 import { type OwnList, ownListSchema } from "@shared/ownList";
 import {
   type Appearance,
@@ -26,7 +26,7 @@ import {
   splitSize,
   themeSchema,
 } from "@shared/preferences";
-import { joinLooks, splitLooks, type ThemeLooks, themeLooksSchema } from "@shared/themeLook";
+import { joinLooks, splitLooks, themeGlassesSchema, themeLooksSchema } from "@shared/themeLook";
 import { z } from "zod";
 import { LOOPBACK_ADDRESS } from "../connection/addresses";
 import {
@@ -149,6 +149,12 @@ const ownThemesFileSchema = z.strictObject({
 /** Their looks, apart: a build from before looks reads the themes' file strictly (docs/themes.md, "A theme's look"). */
 const OWN_THEME_LOOKS_FILE = "own-theme-looks.json";
 const themeLooksFileSchema = z.strictObject({ version: z.literal(1), looks: themeLooksSchema });
+/** The looks' later values, apart in turn: a build with only the first five reads the looks' file strictly. */
+const OWN_THEME_GLASS_FILE = "own-theme-glass.json";
+const themeGlassFileSchema = z.strictObject({
+  version: z.literal(1),
+  glasses: themeGlassesSchema,
+});
 /**
  * Says this computer's own styles and themes joined the one list its home
  * keeps (docs/view.md, "Your own styles and themes"): from then on the look's
@@ -166,6 +172,7 @@ const OWN_LIST_JOINED_FILE = "own-list-joined.json";
 const OWN_LIST_FILE = "own-list.json";
 /** That copy's looks, apart for the same reason. */
 const OWN_LIST_LOOKS_FILE = "own-list-looks.json";
+const OWN_LIST_GLASS_FILE = "own-list-glass.json";
 const ownListFileSchema = z.strictObject({ version: z.literal(1), list: ownListSchema });
 /**
  * The grant this app kept its own first mate beside: it came while the
@@ -338,6 +345,7 @@ export class JoinedHome {
       OWN_LIST_JOINED_FILE,
       OWN_LIST_FILE,
       OWN_LIST_LOOKS_FILE,
+      OWN_LIST_GLASS_FILE,
       HOME_NUMBER_FILE,
       HOME_TAKE_OVER_FILE,
       STEPPED_DOWN_FILE,
@@ -579,24 +587,31 @@ export class JoinedHome {
   ownListCopy(): OwnList | null {
     const saved = this.saved(OWN_LIST_FILE, ownListFileSchema);
     if (!saved) return null;
-    const themes = joinLooks(saved.list.themes, this.themeLooks(OWN_LIST_LOOKS_FILE));
-    return { ...saved.list, themes };
+    return {
+      ...saved.list,
+      themes: this.withLooks(saved.list.themes, OWN_LIST_LOOKS_FILE, OWN_LIST_GLASS_FILE),
+    };
   }
 
   keepOwnListCopy(list: OwnList): void {
-    const { themes, looks } = splitLooks(list.themes);
+    const { themes, looks, glasses } = splitLooks(list.themes);
     this.write(OWN_LIST_FILE, { version: 1, list: { ...list, themes } });
-    this.keepThemeLooks(OWN_LIST_LOOKS_FILE, looks);
+    this.keepOrRemove(OWN_LIST_LOOKS_FILE, "looks", looks);
+    this.keepOrRemove(OWN_LIST_GLASS_FILE, "glasses", glasses);
   }
 
-  /** The looks kept in a file beside their themes; one that cannot be read is none. */
-  private themeLooks(file: string): ThemeLooks {
-    return this.saved(file, themeLooksFileSchema)?.looks ?? {};
+  /** Themes with the looks kept in files beside them; a file that cannot be read holds none. */
+  private withLooks(themes: SavedOwnTheme[], looks: string, glasses: string): SavedOwnTheme[] {
+    return joinLooks(
+      themes,
+      this.saved(looks, themeLooksFileSchema)?.looks ?? {},
+      this.saved(glasses, themeGlassFileSchema)?.glasses ?? {},
+    );
   }
 
-  private keepThemeLooks(file: string, looks: ThemeLooks): void {
-    if (Object.keys(looks).length === 0) this.remove(file);
-    else this.write(file, { version: 1, looks });
+  private keepOrRemove(file: string, field: "looks" | "glasses", byTheme: object): void {
+    if (Object.keys(byTheme).length === 0) this.remove(file);
+    else this.write(file, { version: 1, [field]: byTheme });
   }
 
   /** Deletes the grant and what belongs to it alone, as Leave does, without a note. */
@@ -607,6 +622,7 @@ export class JoinedHome {
       OWN_LIST_JOINED_FILE,
       OWN_LIST_FILE,
       OWN_LIST_LOOKS_FILE,
+      OWN_LIST_GLASS_FILE,
       HOME_NUMBER_FILE,
       STEPPED_DOWN_FILE,
     );
@@ -737,10 +753,11 @@ export class JoinedHome {
     else this.write(COLOR_THEME_FILE, { version: 1, theme: colorTheme, base: appearance.theme });
     // A look without them keeps the saved ones, as the home's own store does.
     if (ownColorThemes === undefined) return;
-    const { themes, looks } = splitLooks(ownColorThemes);
+    const { themes, looks, glasses } = splitLooks(ownColorThemes);
     if (ownColorThemes.length === 0) rmSync(join(this.dir, OWN_THEMES_FILE), { force: true });
     else this.write(OWN_THEMES_FILE, { version: 1, themes });
-    this.keepThemeLooks(OWN_THEME_LOOKS_FILE, looks);
+    this.keepOrRemove(OWN_THEME_LOOKS_FILE, "looks", looks);
+    this.keepOrRemove(OWN_THEME_GLASS_FILE, "glasses", glasses);
   }
 
   /**
@@ -851,7 +868,7 @@ export class JoinedHome {
   /** The saved own color themes; a file that cannot be read is none. */
   private ownThemes(): NonNullable<Appearance["ownColorThemes"]> {
     const themes = this.saved(OWN_THEMES_FILE, ownThemesFileSchema)?.themes ?? [];
-    return joinLooks(themes, this.themeLooks(OWN_THEME_LOOKS_FILE));
+    return this.withLooks(themes, OWN_THEME_LOOKS_FILE, OWN_THEME_GLASS_FILE);
   }
 
   /** Each panel's projects as saved beside the look, or null when none are. */

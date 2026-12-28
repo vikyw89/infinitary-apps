@@ -33,13 +33,15 @@ import {
   type ShellPreferences,
   shellPreferencesSchema,
 } from "@shared/preferences";
-import { splitLooks } from "@shared/themeLook";
+import { splitLooks, withoutGlass } from "@shared/themeLook";
 import type { PreferenceSource } from "../windowSize";
 
 /** One list of own styles and themes, kept there (docs/view.md, "Your own styles and themes"). */
 const SHARED_OWN_LIST = contractChange("shared-own-list");
 /** A home from before looks refuses a joining theme that carries one. */
 const THEME_LOOKS = contractChange("theme-looks");
+/** A home from before glass refuses a look that carries it. */
+const THEME_GLASS = contractChange("theme-glass");
 
 /** The look with the list's two halves in place of its own, less each pick `withoutGonePicks` drops. */
 function withList(look: Appearance, list: OwnList, held?: OwnList): Appearance {
@@ -472,9 +474,15 @@ export class FollowedLook {
         return;
       }
       const own = this.look.ownList();
-      const joining = listsChange(this.home.changes() ?? [], THEME_LOOKS)
-        ? own
-        : { ...own, themes: splitLooks(own.themes).themes };
+      const homeReads = this.home.changes() ?? [];
+      const joining = {
+        ...own,
+        themes: !listsChange(homeReads, THEME_LOOKS)
+          ? splitLooks(own.themes).themes
+          : listsChange(homeReads, THEME_GLASS)
+            ? own.themes
+            : withoutGlass(own.themes),
+      };
       const joined = ownListJoinedSchema.parse(
         await this.home.invoke("inf:settings:own-list:join", [joining]),
       );

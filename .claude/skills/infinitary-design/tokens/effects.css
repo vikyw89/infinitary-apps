@@ -9,11 +9,13 @@
   --shadow-2:0 8px 30px -12px rgba(0,0,0,0.6);
   --shadow-card:0 12px 40px -16px rgba(0,0,0,0.65),0 1px 0 rgba(150, 180, 255, calc(0.06 * var(--edge-light, 1))) inset;
   --glow-accent:0 0 32px -8px var(--accent-glow);
-  /* solid card material (legacy acrylic token names) */
-  --acrylic-bg: var(--bg-2);
+  /* the card material: solid, or a theme's glass (legacy acrylic token names) */
+  --acrylic-bg: var(--glass-fill, var(--bg-2));
   --acrylic-blur: none; /* @kind other */
   --acrylic-border: var(--line-1);
-  --acrylic-shadow:inset 0 1px 0 rgba(255,255,255,0.10),0 24px 48px -24px rgba(0,0,0,0.6);
+  --acrylic-shadow:inset 0 1px 0 rgba(255,255,255,calc(var(--glass-shine, 0.1) * var(--edge-light, 1))),0 24px 48px -24px rgba(0,0,0,0.6);
+  --pane-bg:var(--glass-fill, transparent); /* a side panel's and the message box's pane, drawn only under a theme with glass */
+  --pane-shadow:inset 0 1px 0 rgba(255,255,255,calc(var(--glass-shine, 0) * var(--edge-light, 1))),inset 0 0 0 1px color-mix(in srgb, var(--line-1) calc(var(--pane, 0) * 100%), transparent);
   --blur-overlay:blur(16px); /* @kind other */
   /* motion — 160 in place, 360 for a surface, 700 for a dissolve; the card
      stack, popovers, summaries and button labels have their own moves below */
@@ -43,7 +45,7 @@
   --shadow-1:0 1px 2px rgba(20,30,60,0.10);
   --shadow-2:0 8px 30px -12px rgba(20,30,60,0.18);
   --shadow-card:0 12px 40px -16px rgba(20,30,60,0.22);
-  --acrylic-bg: var(--bg-2);
+  --acrylic-bg: var(--glass-fill, var(--bg-2));
   --acrylic-blur: none; /* @kind other */
   --acrylic-border: var(--line-1);
   --acrylic-shadow:inset 0 1px 0 rgba(255, 255, 255, calc(0.9 * var(--edge-light, 1))),0 12px 32px -12px rgba(20,30,60,0.28),0 2px 8px -2px rgba(20,30,60,0.10);
@@ -61,5 +63,13 @@
     --dur-arrive: 0ms;
     --dur-popover-out: 0ms;
     --dur-summary-out: 0ms;
+  }
+}
+
+/* A theme's glass is solid for a person who asked for less transparency. */
+@media (prefers-reduced-transparency: reduce){
+  :root,[data-theme]{
+    --acrylic-bg:var(--bg-2);
+    --pane-bg:color-mix(in srgb, var(--bg-2) calc(var(--pane, 0) * 100%), transparent);
   }
 }

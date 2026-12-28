@@ -156,6 +156,19 @@
   color: var(--settings-quiet-fg, var(--fg-3));
 }
 
+/* On a theme's glass the section is one pane (app/themeLight.css), and what
+   it draws on it is a light tint, as in a panel; a menu over it reads the
+   solid value the column keeps. */
+[data-settings-column] {
+  /* Read here, under the theme, so what mixes them below takes the theme's own value. */
+  --settings-solid-bg-1: var(--bg-1);
+  --settings-solid-bg-2: var(--bg-2);
+}
+[data-settings-section] {
+  --bg-1: var(--pane-raised-2, inherit);
+  --bg-2: var(--pane-raised-3, inherit);
+}
+
 /* Settings on the see-through window (docs/translucent-window.md, "Settings
    on the glass"; design skill components/core/SettingsTabs.prompt.md). The
    opaque fills were drawn for the old black page and read as black slabs over
@@ -166,13 +179,10 @@
 @media (prefers-reduced-transparency: no-preference) {
   html[data-window-material="translucent"] [data-settings-column] {
     --settings-quiet-fg: var(--fg-2);
-    /* Read here, under the theme, so the section below mixes the theme's own value. */
-    --settings-solid-bg-1: var(--bg-1);
-    --settings-solid-bg-2: var(--bg-2);
   }
   html[data-window-material="translucent"] [data-settings-section] {
-    --bg-1: color-mix(in srgb, var(--settings-solid-bg-1) 55%, transparent);
-    --bg-2: color-mix(in srgb, var(--settings-solid-bg-2) 55%, transparent);
+    --bg-1: var(--pane-raised-2, color-mix(in srgb, var(--settings-solid-bg-1) 55%, transparent));
+    --bg-2: var(--pane-raised-3, color-mix(in srgb, var(--settings-solid-bg-2) 55%, transparent));
   }
   html[data-window-material="translucent"] [data-settings-tab]:hover {
     background: color-mix(in srgb, var(--settings-solid-bg-1) 35%, transparent);

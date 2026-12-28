@@ -56,6 +56,7 @@ import {
 import { cameFrom, focusedColumn } from "./stage/columnFocus";
 import { columnEscape } from "./stage/viewColumns";
 import { useShellStore } from "./store";
+import { ThemeLight } from "./ThemeLight";
 import { TopBar } from "./TopBar";
 
 export function App() {
@@ -286,87 +287,90 @@ export function App() {
   // and the feed shows whenever it has lines, so an answered turn with zero
   // cards still leaves its trace there.
   return (
-    <div
-      inert={stopped}
-      className={phone ? "phone-shell" : undefined}
-      style={{
-        ...(phone ? {} : { position: "absolute", inset: 0 }),
-        // The body paints the material tint or the void (design/styles.css); the
-        // root stays clear so the window shows through it exactly once.
-        background: "transparent",
-        overflow: "hidden",
-        fontFamily: "var(--font-ui)",
-      }}
-    >
-      {/* Over the whole window: the command this window stood beside stopped (docs/run.md). */}
-      <CommandStoppedNotice />
-      {/* Another device waits for a yes at this computer (docs/managed-policy.md). */}
-      <LocalYesSheet />
-      {/* A card's Share panel, over the whole window (docs/card-links.md). */}
-      <SharePanelHost />
-      <LinkInputPanelHost />
-      {phone ? <PhoneShell focusHandled={focusHandled} /> : home && <HomeMate />}
-      {!phone && (
-        <div
-          data-rail-row=""
-          style={{
-            position: "absolute",
-            inset: 0,
-            display: "flex",
-            alignItems: "stretch",
-            pointerEvents: "none",
-          }}
-        >
-          {!controlOff && <Rail side="left" panels={rails.left} theme={theme} away={away} />}
+    <>
+      {!phone && <ThemeLight home={home} />}
+      <div
+        inert={stopped}
+        className={phone ? "phone-shell" : undefined}
+        style={{
+          ...(phone ? {} : { position: "absolute", inset: 0 }),
+          // The body paints the material tint or the void (design/styles.css); the
+          // root stays clear so the window shows through it exactly once.
+          background: "transparent",
+          overflow: "hidden",
+          fontFamily: "var(--font-ui)",
+        }}
+      >
+        {/* Over the whole window: the command this window stood beside stopped (docs/run.md). */}
+        <CommandStoppedNotice />
+        {/* Another device waits for a yes at this computer (docs/managed-policy.md). */}
+        <LocalYesSheet />
+        {/* A card's Share panel, over the whole window (docs/card-links.md). */}
+        <SharePanelHost />
+        <LinkInputPanelHost />
+        {phone ? <PhoneShell focusHandled={focusHandled} /> : home && <HomeMate />}
+        {!phone && (
           <div
-            data-stage=""
-            tabIndex={-1}
+            data-rail-row=""
             style={{
-              position: "relative",
-              flex: 1,
-              minWidth: 0,
-              // Stage-relative sizes (cqw) for anything that must not assume
-              // the stage is the window. Clicks pass through to the mate
-              // behind; cards and Settings opt back in.
-              containerType: "inline-size",
-              pointerEvents: home ? "none" : "auto",
+              position: "absolute",
+              inset: 0,
+              display: "flex",
+              alignItems: "stretch",
+              pointerEvents: "none",
             }}
           >
-            {board && <HomeScreen />}
-            {view === "settings" && <SettingsScreen />}
+            {!controlOff && <Rail side="left" panels={rails.left} theme={theme} away={away} />}
+            <div
+              data-stage=""
+              tabIndex={-1}
+              style={{
+                position: "relative",
+                flex: 1,
+                minWidth: 0,
+                // Stage-relative sizes (cqw) for anything that must not assume
+                // the stage is the window. Clicks pass through to the mate
+                // behind; cards and Settings opt back in.
+                containerType: "inline-size",
+                pointerEvents: home ? "none" : "auto",
+              }}
+            >
+              {board && <HomeScreen />}
+              {view === "settings" && <SettingsScreen />}
+            </div>
+            {!controlOff && <Rail side="right" panels={rails.right} theme={theme} away={away} />}
           </div>
-          {!controlOff && <Rail side="right" panels={rails.right} theme={theme} away={away} />}
-        </div>
-      )}
-      {/* The panels crewmates are building, out of sight (docs/personal-panels.md, "Built apart"). */}
-      {!controlOff && <PanelDrafts />}
-      {!phone && board && <HomePrompt focusHandled={focusHandled} />}
-      {!phone && board && <PanelRemoveBar />}
-      {/* Above the rails, the cards and the input: a Tasks row's summary, or a
+        )}
+        {/* The panels crewmates are building, out of sight (docs/personal-panels.md, "Built apart"). */}
+        {!controlOff && <PanelDrafts />}
+        {!phone && board && <HomePrompt focusHandled={focusHandled} />}
+        {!phone && board && <PanelRemoveBar />}
+        {/* Above the rails, the cards and the input: a Tasks row's summary, or a
           task key's - in Settings too, where its keys rest the same way. */}
-      {/* Crewmate summaries use this level only when the rails leave no clear place. */}
-      <div data-summary-overlay-root="" />
-      <PeekSummary />
-      {/* Why changes are off on the Mac this one controls (docs/view.md). */}
-      {!phone && home && <ViewPill />}
-      {home && controlOff && <ControlOffNotes />}
-      {!phone && (
-        <TopBar
-          view={view}
-          onSettings={() => setView("settings")}
-          onBack={() => setView("home")}
-          backButtonRef={backButtonRef}
-        />
-      )}
-      {!phone && view === "settings" && <SettingsSaveNotice width={PROMPT_WIDTH} />}
-      {/* The key a mouse click's command has, home or Settings, under the next keys. */}
-      {!phone && <KeyReminder />}
-      {/* The keys that may finish a two-key shortcut, home or Settings, under search. */}
-      {!phone && <NextKeysHint />}
-      {/* A file a panel's server kept, over the window on the captain's press in that panel. */}
-      {!controlOff && <PanelFileViewer />}
-      {/* Over everything, home or Settings: the window's commands by name. */}
-      {!phone && <CommandSearch />}
-    </div>
+        {/* Crewmate summaries use this level only when the rails leave no clear place. */}
+        <div data-summary-overlay-root="" />
+        <PeekSummary />
+        {/* Why changes are off on the Mac this one controls (docs/view.md). */}
+        {!phone && home && <ViewPill />}
+        {home && controlOff && <ControlOffNotes />}
+        {!phone && (
+          <TopBar
+            view={view}
+            onSettings={() => setView("settings")}
+            onBack={() => setView("home")}
+            backButtonRef={backButtonRef}
+          />
+        )}
+        {!phone && view === "settings" && <SettingsSaveNotice width={PROMPT_WIDTH} />}
+        {/* The key a mouse click's command has, home or Settings, under the next keys. */}
+        {!phone && <KeyReminder />}
+        {/* The keys that may finish a two-key shortcut, home or Settings, under search. */}
+        {!phone && <NextKeysHint />}
+        {/* A file a panel's server kept, over the window on the captain's press in that panel. */}
+        {!controlOff && <PanelFileViewer />}
+        {/* Over everything, home or Settings: the window's commands by name. */}
+        {!phone && <CommandSearch />}
+      </div>
+    </>
   );
 }

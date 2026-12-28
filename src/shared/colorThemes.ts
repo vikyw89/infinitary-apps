@@ -399,6 +399,80 @@ function lineAlpha(today: number, lines: number): number {
     : rounded(today + ((0.75 - today) * (lines - LINES_TODAY)) / (100 - LINES_TODAY));
 }
 
+/** How strongly the window's own color stands over whatever the desktop shows through it, under a theme with glass or light. */
+const WASH_LEAST = 0.65;
+/** The desktop through the system's window material, as far as a rule can know it: mid grey. */
+const DESKTOP = "#808080";
+/** How strong the white band of the light is beside its accent and hot ones. */
+const WHITE_BAND = 0.6;
+/** A panel's raised boxes, as tints on its glass. */
+const RAISED = [0.05, 0.08] as const;
+
+type Glass = {
+  /** The share of a pane the light shows through, after the floors. */
+  clear: number;
+  /** The hardest color a pane can come out as, and its raised boxes. */
+  pane: string;
+  raised: [string, string];
+  /** The see-through colors: the pane's fill and its two raised boxes. */
+  fill: string;
+  tints: [string, string];
+};
+
+/**
+ * The panes of a theme with glass: as clear as asked, or as the floors allow.
+ * What is behind one is bounded channel by channel over every mix of the
+ * three lights, wholly overlapped or absent, so no place they drift to is
+ * brighter on a dark theme, or darker on a light one, than this reckons with.
+ */
+function paneOf(
+  clear: number,
+  light: number,
+  {
+    ground,
+    surface,
+    accent,
+    hot,
+    dark,
+  }: Record<"ground" | "surface" | "accent" | "hot", string> & {
+    dark: boolean;
+  },
+): Glass {
+  const bands = [
+    [accent, light],
+    [hot, light],
+    ["#ffffff", light * WHITE_BAND],
+  ] as const;
+  const behind = [ground, over(ground, WASH_LEAST, DESKTOP)].flatMap((base) =>
+    Array.from({ length: 2 ** bands.length }, (_, mix) =>
+      bands.reduce(
+        (under, [color, k], i) => (mix & (2 ** i) ? over(color, k, under) : under),
+        base,
+      ),
+    ),
+  );
+  const bound = rgbToHex(
+    [0, 1, 2].map((i) =>
+      (dark ? Math.max : Math.min)(...behind.map((color) => hexToRgb(color)[i] as number)),
+    ) as Rgb,
+  );
+  const extreme = dark ? "#ffffff" : "#000000";
+  for (let share = clear; ; share = Math.max(0, share - 0.01)) {
+    const pane = over(surface, 1 - share, bound);
+    const raised = RAISED.map((tint) => over(extreme, tint, pane)) as [string, string];
+    const readable =
+      contrast(extreme, pane) >= FLOORS.text && contrast(extreme, raised[1]) >= FLOORS.quietText;
+    if (readable || share === 0)
+      return {
+        clear: rounded(share),
+        pane,
+        raised,
+        fill: rgba(surface, rounded(1 - share)),
+        tints: RAISED.map((tint) => rgba(extreme, tint)) as [string, string],
+      };
+  }
+}
+
 /** Works out every color token from a theme's six colors, and what its look sets over them. */
 export function workOutTheme(seed: ThemeSeed, asked?: ThemeLook): WorkedOutTheme {
   const moved: string[] = [];
@@ -427,13 +501,48 @@ export function workOutTheme(seed: ThemeSeed, asked?: ThemeLook): WorkedOutTheme
   const worst = dark ? bg3 : bg0;
   const text = toLch(seed.text);
   const textHue = text.C < 0.004 ? hue : text.H;
-  const hold = (name: string, color: string, floor: number, ground = worst) => {
-    const r = lift(color, ground, floor, dark);
+  const clear = (asked?.glass ?? 0) / 100;
+  const light = (asked?.light ?? 0) / 100;
+  // The lights take the theme's colors as they read on a solid card: a pane is worked out from them.
+  const band = (color: string) => lift(color, bg2, FLOORS.state, dark).color;
+  // Light alone still draws its panes, solid: words straight on it would hold no floor.
+  const glass =
+    clear > 0 || light > 0
+      ? paneOf(clear, light, {
+          ground: bg0,
+          surface: bg2,
+          accent: band(seed.accent),
+          hot: band(seed.hot),
+          dark,
+        })
+      : undefined;
+  if (glass && glass.clear < clear)
+    moved.push(
+      // i18n-exempt: a theme author's report, read by the first mate, never in the window
+      `glass ${asked?.glass}% → ${Math.round(glass.clear * 100)}% clear so words on it reach ${FLOORS.text}:1`,
+    );
+  const panes = glass ? [glass.pane, ...glass.raised] : [];
+  const reach = (color: string, grounds: readonly string[], floor: number) => {
+    const r = lift(color, grounds, floor, dark);
+    // Glass keeps no word dimmer than it must: past a floor no color reaches, white or black is worn.
+    return glass && leastContrast(r.color, grounds) < floor
+      ? { color: dark ? "#ffffff" : "#000000", moved: 1 }
+      : r;
+  };
+  const hold = (
+    name: string,
+    color: string,
+    floor: number,
+    ground: string | readonly string[] = worst,
+  ) => {
+    const r = reach(color, [ground].flat(), floor);
     // i18n-exempt: a theme author's report, read in tests and docs, never in the window
     if (r.moved > 0.004) moved.push(`${name} ${color} → ${r.color} to reach ${floor}:1`);
     return r.color;
   };
-  const fg1 = hold("text", seed.text, FLOORS.text);
+  let fg1 = hold("text", seed.text, FLOORS.text, glass ? [worst, glass.pane] : worst);
+  // On a panel's raised boxes, a tint on the glass, every word holds quiet text's floor.
+  if (glass) fg1 = hold("text", fg1, FLOORS.quietText, panes);
   const fg2 = hold(
     // i18n-exempt: a theme author's report, never in the window
     "quiet text",
@@ -443,6 +552,7 @@ export function workOutTheme(seed: ThemeSeed, asked?: ThemeLook): WorkedOutTheme
       H: textHue,
     }),
     FLOORS.quietText,
+    [worst, ...panes],
   );
   const fg3 = hold(
     // i18n-exempt: a theme author's report, never in the window
@@ -453,12 +563,14 @@ export function workOutTheme(seed: ThemeSeed, asked?: ThemeLook): WorkedOutTheme
       H: textHue,
     }),
     FLOORS.faintText,
+    [worst, ...panes],
   );
   // State colors are held on the card surface, where words and marks in them sit.
-  const accent = hold("accent", seed.accent, FLOORS.state, bg2);
-  const hot = hold("hot", seed.hot, FLOORS.state, bg2);
-  const danger = hold("danger", seed.danger, FLOORS.state, bg2);
-  const captain = hold("captain", seed.captain, FLOORS.state, bg2);
+  const card = glass ? [bg2, glass.pane] : bg2;
+  const accent = hold("accent", seed.accent, FLOORS.state, card);
+  const hot = hold("hot", seed.hot, FLOORS.state, card);
+  const danger = hold("danger", seed.danger, FLOORS.state, card);
+  const captain = hold("captain", seed.captain, FLOORS.state, card);
   const a = toLch(accent);
   const accentStrong = fromLch({
     L: a.L - (dark ? 0.148 : 0.093),
@@ -550,9 +662,9 @@ export function workOutTheme(seed: ThemeSeed, asked?: ThemeLook): WorkedOutTheme
     "--on-accent": onAccent,
   };
   const look: Record<string, string> = {};
-  const surfaces = [bg0, bg1, bg2, bg3];
+  const surfaces = [bg0, bg1, bg2, bg3, ...panes];
   const holdOnEvery = (name: string, color: string, floor: number) => {
-    const r = lift(color, surfaces, floor, dark);
+    const r = reach(color, surfaces, floor);
     // i18n-exempt: a theme author's report, read by the first mate, never in the window
     if (r.moved > 0.004) moved.push(`${name} ${color} → ${r.color} to reach ${floor}:1`);
     return r.color;
@@ -606,13 +718,30 @@ export function workOutTheme(seed: ThemeSeed, asked?: ThemeLook): WorkedOutTheme
     const bar = holdOnEvery("scroll bar", scrollBar.color, FLOORS.outline);
     const at = toLch(bar);
     look["--bar-color"] = bar;
-    look["--bar-color-hover"] = lift(
+    look["--bar-color-hover"] = reach(
       fromLch({ ...at, L: at.L + (dark ? 0.12 : -0.12) }),
       surfaces,
       FLOORS.outline,
-      dark,
     ).color;
   }
+  if (scrollBar?.floating) {
+    look["--bar-floats"] = "1";
+    look["--bar-rest"] = "transparent";
+  }
+  if (glass) {
+    look["--glass-fill"] = glass.fill;
+    look["--glass-shine"] = "0.34";
+    look["--glass-edge"] = `linear-gradient(90deg, ${accent}, ${hot}, #ffffff, ${hot}, ${accent})`;
+    look["--pane"] = "1";
+    look["--pane-raised-2"] = glass.tints[0];
+    look["--pane-raised-3"] = glass.tints[1];
+  }
+  if (light > 0) {
+    look["--light-accent"] = rgba(band(seed.accent), light);
+    look["--light-hot"] = rgba(band(seed.hot), light);
+    look["--light-white"] = rgba("#ffffff", rounded(light * WHITE_BAND));
+  }
+  if (glass) look["--wash-least"] = `${WASH_LEAST * 100}%`;
   return { base: dark ? "dark" : "light", tokens, look, moved, faults };
 }
 

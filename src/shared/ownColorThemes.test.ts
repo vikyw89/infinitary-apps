@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ACTIONS } from "./actions";
-import { shippedTokens, themeOf } from "./colorThemes";
+import { shippedTokens, themeOf, workOutTheme } from "./colorThemes";
 import { checkOwnTheme, type OwnThemeAsk, workedOwnThemes } from "./ownColorThemes";
 import { NO_OWN_LIST, type OwnList } from "./ownList";
 import type { Appearance } from "./preferences";
@@ -167,6 +167,27 @@ describe("a look beside a theme's colors", () => {
       ]),
     );
     expect(checked.worked.look["--bar-width"]).toBe("8px");
+  });
+
+  // The approved plan for the glass theme: its picked settings, 30% clear over 60% light, hold as
+  // asked, with nothing made more solid; clearer glass over brighter light is made more solid, and
+  // the first mate is told.
+  it("keeps the picked glass as asked, and names glass it had to make more solid", () => {
+    const colors = {
+      background: "#15172b",
+      text: "#f3f1fa",
+      accent: "#5bcefa",
+      hot: "#f5a9b8",
+      danger: "#ff6b6b",
+      captain: "#f7c9d3",
+    };
+    const picked = workOutTheme(colors, { glass: 30, light: 60, motion: "working" });
+    expect(picked.look["--glass-fill"]).toMatch(/, 0\.7\)$/);
+    expect(picked.look["--light-accent"]).toBe("rgba(91, 206, 250, 0.6)");
+    expect(picked.moved.join()).not.toContain("glass");
+    const clearest = workOutTheme(colors, { glass: 60, light: 80 });
+    expect(clearest.look["--glass-fill"]).not.toMatch(/, 0\.4\)$/);
+    expect(clearest.moved.join()).toContain("glass 60%");
   });
 
   it("saves no look for one that sets nothing, and hands the phone the look apart from the colors", () => {

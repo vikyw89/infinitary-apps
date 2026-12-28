@@ -23,10 +23,20 @@ No island surfaces; hairlines at 1.5x, halo at 1.2x, no vignette, no text halo.
   A third one-time move (`wash-default-forty-v1`, after that one) moves saved 0% to the 40% default, deliberate choices of 0% included, leaves other opacities alone, and records completion even when no wash is saved.
   Later choices of 20% or 0% are preserved.
   The app root is clear.
-  Nothing else paints a window-sized surface.
+  Nothing else paints a window-sized surface,
+  with one exception:
+  a person's own theme whose look asks for light draws it over the tint,
+  behind the app root,
+  and raises the tint to at least 65% (`docs/themes.md`,
+  "A theme's light").
 - **No new blur layers.**
   Every `backdrop-filter` the app draws re-samples the animating character every frame; the card already does and stays the only one.
-  Panels are chromeless, the voice input's shell is clear over the tint (its hairline is the shell), and cards paint opaque `--bg-2` with no backdrop blur (legacy acrylic token names remain); the picture viewer’s modal blur is unchanged.
+  Panels are chromeless,
+  the voice input's shell is clear over the tint (its hairline is the shell),
+  and cards paint opaque `--bg-2` with no backdrop blur (legacy acrylic token names remain);
+  an own theme's glass makes these fills see-through and blurs nothing (`docs/themes.md`,
+  "A theme's glass");
+  the picture viewer’s modal blur is unchanged.
 
 ## What moved with it
 
